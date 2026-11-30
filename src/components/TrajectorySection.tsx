@@ -73,7 +73,7 @@ const ITEMS: TrajectoryItem[] = [
     image: "/optimized/restobar-500.webp",
     tags: artist.venues.restoBars,
     reference: {
-      href: "https://www.tripadvisor.es/Restaurant_Review-g297317-d18193721-Reviews-Kaos_Resto_Bar-Santa_Cruz_Santa_Cruz_Department.html",
+      href: artist.venues.restoBarsReference,
       label: "VER REFERENCIA",
     },
   },
@@ -214,7 +214,7 @@ export default function TrajectorySection() {
           </div>
 
           <p className="trajectory-intro">
-            Desde 2019, llevando música y energía a diferentes
+            Desde {artist.since}, llevando música y energía a diferentes
             escenarios, eventos y experiencias.
           </p>
         </div>

@@ -1,0 +1,51 @@
+{
+  "venues": {
+    "clubs": [
+      "Casa Grande",
+      "Savage Club",
+      "Gatsby Club",
+      "VYN",
+      "Burtwon",
+      "Bahía Negra",
+      "Tarantino",
+      "Soho Club",
+      "Bamboo Pub",
+      "La Mansion RestoBar",
+      "Milu"
+    ],
+    "restoBars": [
+      "Kaos RestoBar",
+      "La Chapultepec Resto",
+      "La Tabla RestoBar",
+      "Bahiana Resto Bar",
+      "Sr. Burger RestoBar"
+    ],
+    "restoBarsReference": "https://www.tripadvisor.es/Restaurant_Review-g297317-d18193721-Reviews-Kaos_Resto_Bar-Santa_Cruz_Santa_Cruz_Department.html"
+  },
+  "events": [
+    "Cumpleaños privados",
+    "Fiestas de graduación",
+    "Bodas",
+    "Quinceaños",
+    "Festivales de Halloween",
+    "Activaciones de marca"
+  ],
+  "collaborations": [
+    {
+      "name": "Patty Añez",
+      "instagram": "https://www.instagram.com/pattyanezoficial/",
+      "description": "Evento privado de cumpleaños."
+    },
+    {
+      "name": "Grupo FLOW",
+      "instagram": "https://www.instagram.com/flowoficial/",
+      "description": "Presentaciones compartidas en fiestas de graduación."
+    }
+  ],
+  "featuredEvent": {
+    "name": "Sabor a Moda 2024",
+    "venue": "La Chapultepec",
+    "location": "Boulevard Santa Ana",
+    "url": null
+  }
+}
