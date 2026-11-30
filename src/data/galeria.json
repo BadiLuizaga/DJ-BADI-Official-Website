@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "id": "vintage-set",
+      "src": "/gallery/performances/Vintage 27_02.jpg",
+      "alt": "DJ BADI en presentación en vivo - Vintage Session",
+      "title": "VINTAGE SESSION",
+      "category": "performances",
+      "location": "Live Performance",
+      "width": 3024,
+      "height": 4032
+    },
+    {
+      "id": "badi-m",
+      "src": "/gallery/performances/BadiM (2).jpg",
+      "alt": "DJ BADI en cabina de mezcla - Sound Experience",
+      "title": "MILÚ CLUB",
+      "category": "performances",
+      "location": "Club Set",
+      "width": 3024,
+      "height": 4032
+    },
+    {
+      "id": "badi-cancun",
+      "src": "/gallery/performances/BadiCancun.jpeg",
+      "alt": "DJ BADI presentación en Cancún",
+      "title": "CANCÚN TOUR",
+      "category": "performances",
+      "location": "Tour Especial",
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "id": "badi-q",
+      "src": "/gallery/performances/BadiQ.JPG (2).jpeg",
+      "alt": "DJ BADI energía en escenario principal",
+      "title": "LA MANSIÓN RESTOBAR",
+      "category": "performances",
+      "location": "Main Stage",
+      "width": 1170,
+      "height": 2052
+    },
+    {
+      "id": "badi-milu",
+      "src": "/gallery/events/BadiMilu.jpeg",
+      "alt": "DJ BADI en evento privado exclusivo",
+      "title": "PRIVATE CELEBRATION",
+      "category": "events",
+      "location": "Evento Exclusivo",
+      "width": 1086,
+      "height": 1448
+    }
+  ]
+}

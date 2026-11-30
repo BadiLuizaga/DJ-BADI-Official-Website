@@ -10,6 +10,8 @@ import {
   X,
 } from "lucide-react";
 
+import galeria from "@/data/galeria.json";
+
 export interface GalleryItem {
   id: string;
   src: string;
@@ -23,63 +25,16 @@ export interface GalleryItem {
   height: number;
 }
 
-const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    id: "vintage-set",
-    src: "/gallery/performances/Vintage 27_02.jpg",
-    alt: "DJ BADI en presentación en vivo - Vintage Session",
-    title: "VINTAGE SESSION",
-    category: "performances",
-    categoryLabel: "PRESENTACIONES",
-    location: "Live Performance",
-    width: 3024,
-    height: 4032,
-  },
-  {
-    id: "badi-m",
-    src: "/gallery/performances/BadiM (2).jpg",
-    alt: "DJ BADI en cabina de mezcla - Sound Experience",
-    title: "MILÚ CLUB",
-    category: "performances",
-    categoryLabel: "PRESENTACIONES",
-    location: "Club Set",
-    width: 3024,
-    height: 4032,
-  },
-  {
-    id: "badi-cancun",
-    src: "/gallery/performances/BadiCancun.jpeg",
-    alt: "DJ BADI presentación en Cancún",
-    title: "CANCÚN TOUR",
-    category: "performances",
-    categoryLabel: "PRESENTACIONES",
-    location: "Tour Especial",
-    width: 1086,
-    height: 1448,
-  },
-  {
-    id: "badi-q",
-    src: "/gallery/performances/BadiQ.JPG (2).jpeg",
-    alt: "DJ BADI energía en escenario principal",
-    title: "LA MANSIÓN RESTOBAR",
-    category: "performances",
-    categoryLabel: "PRESENTACIONES",
-    location: "Main Stage",
-    width: 1170,
-    height: 2052,
-  },
-  {
-    id: "badi-milu",
-    src: "/gallery/events/BadiMilu.jpeg",
-    alt: "DJ BADI en evento privado exclusivo",
-    title: "PRIVATE CELEBRATION",
-    category: "events",
-    categoryLabel: "EVENTOS",
-    location: "Evento Exclusivo",
-    width: 1086,
-    height: 1448,
-  },
-];
+const CATEGORY_LABELS = {
+  performances: "PRESENTACIONES",
+  events: "EVENTOS",
+} as const;
+
+/** Las fotos se editan en src/data/galeria.json (las imágenes viven en public/gallery). */
+const GALLERY_ITEMS: GalleryItem[] = galeria.items.map((item) => {
+  const category = item.category as GalleryItem["category"];
+  return { ...item, category, categoryLabel: CATEGORY_LABELS[category] };
+});
 
 type FilterType = "all" | "performances" | "events";
 
