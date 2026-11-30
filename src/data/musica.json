@@ -1,0 +1,28 @@
+{
+  "tracks": [
+    {
+      "id": "house-mix-vol1",
+      "kind": "soundcloud",
+      "number": "001",
+      "title": "HOUSE MIX",
+      "accent": "VOL. 1",
+      "subtitle": "Una sesión de DJ BADI.",
+      "playerTitle": "DJ BADI - House Mix Vol. 1 en SoundCloud",
+      "url": "https://soundcloud.com/badi-luizaga/dj-badi-house-mix-vol1",
+      "embed": "https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/badi-luizaga/dj-badi-house-mix-vol1&color=%23ff5a1f&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true",
+      "poster": "https://i1.sndcdn.com/artworks-GPb6QR7KA3CQPS7f-otByEw-t500x500.jpg"
+    },
+    {
+      "id": "ella-quiere-beber",
+      "kind": "youtube",
+      "number": "002",
+      "title": "ELLA QUIERE",
+      "accent": "BEBER",
+      "subtitle": "Anuel AA — Extended Edit por DJ BADI.",
+      "playerTitle": "DJ BADI - Ella Quiere Beber (Anuel AA) Extended Edit",
+      "url": "https://youtu.be/NXuMXYUddWc",
+      "embed": "https://www.youtube.com/embed/NXuMXYUddWc",
+      "poster": "https://i.ytimg.com/vi/NXuMXYUddWc/hqdefault.jpg"
+    }
+  ]
+}

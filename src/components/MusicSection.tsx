@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { artist } from "@/data/artist";
+import musica from "@/data/musica.json";
 import {
   CarouselControls,
   ExploreFilters,
@@ -22,9 +23,6 @@ import {
 import ExploreDialog from "@/components/explore/ExploreDialog";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useLightbox } from "@/hooks/useLightbox";
-
-const SOUNDCLOUD_EMBED =
-  "https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/badi-luizaga/dj-badi-house-mix-vol1&color=%23ff5a1f&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true";
 
 type TrackType = "mixes" | "videos";
 type FilterType = "all" | TrackType;
@@ -45,53 +43,50 @@ type Track = {
   poster: string;
   platform: string;
   status: string;
+  /** Enlace público de la pieza en su plataforma */
+  url: string;
   player: { kind: "soundcloud" | "youtube"; title: string; src: string };
 };
 
-const TRACKS: Track[] = [
-  {
-    id: "house-mix-vol1",
-    type: "mixes",
+/** Datos propios de cada plataforma (los tracks en sí se editan en src/data/musica.json). */
+const KINDS = {
+  soundcloud: {
+    type: "mixes" as TrackType,
     typeLabel: "MIX · SOUNDCLOUD",
     className: "",
-    number: "001",
-    title: "HOUSE MIX",
-    accent: "VOL. 1",
-    subtitle: "Una sesión de DJ BADI.",
     LiveIcon: Radio,
     liveLabel: "DJ BADI / SOUND EXPERIENCE",
     PlayerIcon: Headphones,
     status: "ONLINE",
-    poster: "https://i1.sndcdn.com/artworks-GPb6QR7KA3CQPS7f-otByEw-t500x500.jpg",
     platform: "SOUNDCLOUD",
-    player: {
-      kind: "soundcloud",
-      title: "DJ BADI - House Mix Vol. 1 en SoundCloud",
-      src: SOUNDCLOUD_EMBED,
-    },
   },
-  {
-    id: "ella-quiere-beber",
-    type: "videos",
+  youtube: {
+    type: "videos" as TrackType,
     typeLabel: "VIDEO · YOUTUBE",
     className: "music-feature-youtube",
-    number: "002",
-    title: "ELLA QUIERE",
-    accent: "BEBER",
-    subtitle: "Anuel AA — Extended Edit por DJ BADI.",
     LiveIcon: Video,
     liveLabel: "YOUTUBE / SESIÓN EN VIVO",
     PlayerIcon: Video,
     status: "EN VIVO",
-    poster: "https://i.ytimg.com/vi/NXuMXYUddWc/hqdefault.jpg",
     platform: "YOUTUBE",
-    player: {
-      kind: "youtube",
-      title: "DJ BADI - Ella Quiere Beber (Anuel AA) Extended Edit",
-      src: "https://www.youtube.com/embed/NXuMXYUddWc",
-    },
   },
-];
+};
+
+const TRACKS: Track[] = musica.tracks.map((t) => ({
+  ...KINDS[t.kind as keyof typeof KINDS],
+  id: t.id,
+  number: t.number,
+  title: t.title,
+  accent: t.accent,
+  subtitle: t.subtitle,
+  poster: t.poster,
+  url: t.url,
+  player: {
+    kind: t.kind as "soundcloud" | "youtube",
+    title: t.playerTitle,
+    src: t.embed,
+  },
+}));
 
 const FILTERS: FilterOption<FilterType>[] = [
   { value: "all", label: "TODOS", count: TRACKS.length },
@@ -129,7 +124,7 @@ function TrackLinks({ track }: { track: Track }) {
 
         {/* SoundCloud link */}
         <a
-          href="https://soundcloud.com/badi-luizaga/dj-badi-house-mix-vol1"
+          href={track.url}
           target="_blank"
           rel="noopener noreferrer"
           className="music-external-link"
@@ -144,7 +139,7 @@ function TrackLinks({ track }: { track: Track }) {
   return (
     <>
       <a
-        href="https://youtu.be/NXuMXYUddWc"
+        href={track.url}
         target="_blank"
         rel="noopener noreferrer"
         className="music-external-link"
