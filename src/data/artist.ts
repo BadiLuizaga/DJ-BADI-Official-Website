@@ -1,26 +1,22 @@
+import perfil from "./perfil.json";
+
+/** Construye un enlace de WhatsApp con mensaje prellenado. */
+export const whatsappUrl = (message: string) =>
+  `https://wa.me/${perfil.whatsapp.phone}?text=${encodeURIComponent(message)}`;
+
 export const artist = {
-  name: "DJ BADI",
-  fullName: "Anthony Badi Luizaga",
-  profession: "Artista de Música Urbana / Open Format",
-  slogan: "Feel the energy. Live the sound.",
-  location: "Santa Cruz de la Sierra, Bolivia",
-  since: 2019,
-
-  genres: ["Música Urbana", "Open Format", "Tech House"],
-
-  
-biography:
-  "Desde 2019, DJ BADI ha desarrollado una propuesta musical propia a través de presentaciones en clubes, restobares, eventos privados y escenarios especiales.",
-
-
-  // Instagram oficial pendiente: agregar aquí (instagram: "https://...")
-  // cuando se confirme el perfil. No usar la portada genérica de Instagram.
-  social: {
-    soundcloud: "https://soundcloud.com/badi-luizaga",
-    youtube: "https://www.youtube.com/@DJBADIBo",
-    spotify:
-      "https://open.spotify.com/user/22nd7upr23j3baesaraaqksxq",
-  },
+  // Datos del perfil: se editan en src/data/perfil.json
+  name: perfil.name,
+  fullName: perfil.fullName,
+  profession: perfil.profession,
+  slogan: perfil.slogan,
+  location: perfil.location,
+  since: perfil.since,
+  genres: perfil.genres,
+  biography: perfil.biography,
+  // Instagram oficial pendiente: agregarlo en perfil.json cuando se confirme.
+  social: perfil.social,
+  whatsapp: perfil.whatsapp,
 
   venues: {
     clubs: [

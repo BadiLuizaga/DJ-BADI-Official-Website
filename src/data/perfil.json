@@ -1,0 +1,20 @@
+{
+  "name": "DJ BADI",
+  "fullName": "Anthony Badi Luizaga",
+  "profession": "Artista de Música Urbana / Open Format",
+  "slogan": "Feel the energy. Live the sound.",
+  "location": "Santa Cruz de la Sierra, Bolivia",
+  "since": 2019,
+  "genres": ["Música Urbana", "Open Format", "Tech House"],
+  "biography": "Desde 2019, DJ BADI ha desarrollado una propuesta musical propia a través de presentaciones en clubes, restobares, eventos privados y escenarios especiales.",
+  "social": {
+    "soundcloud": "https://soundcloud.com/badi-luizaga",
+    "youtube": "https://www.youtube.com/@DJBADIBo",
+    "spotify": "https://open.spotify.com/user/22nd7upr23j3baesaraaqksxq"
+  },
+  "whatsapp": {
+    "phone": "59172191333",
+    "quickMessage": "Hola DJ BADI, quisiera consultar disponibilidad y precios para un evento.",
+    "directMessage": "Hola DJ BADI, quisiera consultar disponibilidad y precios para una presentación."
+  }
+}

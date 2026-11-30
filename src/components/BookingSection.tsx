@@ -16,9 +16,10 @@ import {
   User,
 } from "lucide-react";
 
-const WHATSAPP_PHONE = "59172191333";
-const DIRECT_WHATSAPP_URL =
-  "https://wa.me/59172191333?text=Hola%20DJ%20BADI%2C%20quisiera%20consultar%20disponibilidad%20y%20precios%20para%20una%20presentaci%C3%B3n.";
+import { artist, whatsappUrl } from "@/data/artist";
+
+const WHATSAPP_PHONE = artist.whatsapp.phone;
+const DIRECT_WHATSAPP_URL = whatsappUrl(artist.whatsapp.directMessage);
 
 const EVENT_TYPES = [
   "Cumpleaños",

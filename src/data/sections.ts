@@ -1,3 +1,5 @@
+import { artist, whatsappUrl } from "./artist";
+
 /** Secciones navegables del sitio, en orden de aparición. */
 export const SECTIONS = [
   { id: "about", label: "ACERCA DE", short: "Bio", index: "01" },
@@ -9,5 +11,4 @@ export const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number]["id"] | "top";
 
-export const WHATSAPP_QUICK_URL =
-  "https://wa.me/59172191333?text=Hola%20DJ%20BADI%2C%20quisiera%20consultar%20disponibilidad%20y%20precios%20para%20un%20evento.";
+export const WHATSAPP_QUICK_URL = whatsappUrl(artist.whatsapp.quickMessage);
