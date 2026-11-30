@@ -626,3 +626,24 @@ section[id] {
   transform: translateY(16px) scale(0.9);
   pointer-events: none;
 }
+
+/* -----------------------------------------
+   Render diferido de secciones inferiores
+   El navegador omite estilo, layout y pintado
+   hasta que la sección se acerca a la pantalla.
+   El contenedor ocupa todo el ancho de la
+   ventana (con el mismo ancho de contenido)
+   para que la contención no recorte los
+   carruseles que ya se extendían a los bordes.
+----------------------------------------- */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1400px;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}

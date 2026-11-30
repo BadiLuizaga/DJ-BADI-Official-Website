@@ -10,7 +10,7 @@ export const artist = {
 
   
 biography:
-  "Desde 2019, DJ BADI ha desarrollado una propuesta musical propia a través de presentaciones en clubes, restobares, eventos privados y escenarios especiales. Su identidad combina la energía de la música urbana, la versatilidad del Open Format y los sonidos electrónicos del Tech House. Cada presentación busca conectar con el público, interpretar la energía del momento y transformar la música en una experiencia.",
+  "Desde 2019, DJ BADI ha desarrollado una propuesta musical propia a través de presentaciones en clubes, restobares, eventos privados y escenarios especiales.",
 
 
   // Instagram oficial pendiente: agregar aquí (instagram: "https://...")

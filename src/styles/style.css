@@ -1,6 +1,3 @@
-
-@import "tailwindcss";
-
 /* =========================================
    DJ BADI — DESIGN SYSTEM
 ========================================= */
@@ -40,6 +37,20 @@ body {
       rgba(0, 0, 0, 0.48)
     ),
     url("/badi-background-clean.jpg");
+  /* Variantes AVIF/WebP; si el navegador no admite image-set() con type(),
+     ignora esta declaración y usa el JPG anterior */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.12),
+      rgba(0, 0, 0, 0.04)
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.15),
+      rgba(0, 0, 0, 0.48)
+    ),
+    image-set(url("/optimized/background-1000.avif") type("image/avif"), url("/optimized/background-1000.webp") type("image/webp"));
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -909,7 +920,15 @@ img {
       rgba(0, 0, 0, 0.65),
       transparent 45%
     ),
-    url("/retrato-dj-badi-espaldas.png");
+    url("/optimized/about-1536.webp");
+  /* AVIF/WebP optimizados (el PNG original pesaba 1,7 MB) */
+  background-image:
+    linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.65),
+      transparent 45%
+    ),
+    image-set(url("/optimized/about-1536.avif") type("image/avif"), url("/optimized/about-1536.webp") type("image/webp"));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1378,6 +1397,9 @@ img {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35)),
     url("/SaborModa.jpg") center 45% / cover no-repeat;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35)),
+    image-set(url("/optimized/sabor-moda-639.avif") type("image/avif"), url("/optimized/sabor-moda-639.webp") type("image/webp")) center 45% / cover no-repeat;
 }
 
 .featured-event-new h3 {
@@ -1828,5 +1850,47 @@ img {
 
   .about-fx-beam {
     display: none;
+  }
+}
+
+/* =========================================
+   IMÁGENES OPTIMIZADAS — HERO Y SOBRE MÍ
+   Fondo del Hero en CSS (antes estilo en línea) para servir AVIF/WebP
+   y un tamaño adecuado en móvil. Se precarga desde layout.tsx.
+========================================= */
+
+.hero {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.22)),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.82), transparent 60%),
+    url("/optimized/hero-1536.webp");
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.22)),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.82), transparent 60%),
+    image-set(url("/optimized/hero-1536.avif") type("image/avif"), url("/optimized/hero-1536.webp") type("image/webp"));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    background-image:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.22)),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.82), transparent 60%),
+      url("/optimized/hero-900.webp");
+    background-image:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.22)),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.82), transparent 60%),
+      image-set(url("/optimized/hero-900.avif") type("image/avif") 1x, url("/optimized/hero-1536.avif") type("image/avif") 2x, url("/optimized/hero-900.webp") type("image/webp") 1x, url("/optimized/hero-1536.webp") type("image/webp") 2x);
+  }
+
+  .about-photo {
+    background-image:
+      linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 45%),
+      url("/optimized/about-960.webp");
+    background-image:
+      linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 45%),
+      image-set(url("/optimized/about-960.avif") type("image/avif") 1x, url("/optimized/about-1536.avif") type("image/avif") 2x, url("/optimized/about-960.webp") type("image/webp") 1x, url("/optimized/about-1536.webp") type("image/webp") 2x);
   }
 }

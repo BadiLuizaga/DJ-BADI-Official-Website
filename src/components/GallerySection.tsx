@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -292,7 +293,6 @@ export default function GallerySection() {
               onClick={() => openLightbox(index)}
               tabIndex={0}
               role="button"
-              aria-label={`Ampliar fotografía: ${item.title}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -300,6 +300,8 @@ export default function GallerySection() {
                 }
               }}
             >
+              {/* El nombre accesible sale del contenido visible + este prefijo */}
+              <span className="visually-hidden">Ampliar fotografía:</span>
               <div className="gallery-image-wrapper">
                 <Image
                   src={item.src}
@@ -361,8 +363,9 @@ export default function GallerySection() {
         )}
       </div>
 
-      {/* Lightbox Modal */}
-      {currentItem && (
+      {/* Lightbox Modal (portal a <body>: no lo limita la contención de la sección) */}
+      {currentItem &&
+        createPortal(
         <div
           className="gallery-lightbox"
           role="dialog"
@@ -473,7 +476,9 @@ export default function GallerySection() {
             )}
           </div>
         </div>
-      )}
+      ,
+          document.body
+        )}
     </section>
   );
 }

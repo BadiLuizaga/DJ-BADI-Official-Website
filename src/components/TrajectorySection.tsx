@@ -58,7 +58,7 @@ const ITEMS: TrajectoryItem[] = [
     title: "CLUBES",
     description: "Escenarios donde la música y el público se conectan.",
     Icon: Music2,
-    image: "/Clubs.jpg",
+    image: "/optimized/clubs-565.webp",
     tags: artist.venues.clubs,
   },
   {
@@ -70,7 +70,7 @@ const ITEMS: TrajectoryItem[] = [
     title: "RESTAURANTES",
     description: "Presentaciones en espacios sociales y experiencias nocturnas.",
     Icon: MapPin,
-    image: "/restobar1.jpg",
+    image: "/optimized/restobar-500.webp",
     tags: artist.venues.restoBars,
     reference: {
       href: "https://www.tripadvisor.es/Restaurant_Review-g297317-d18193721-Reviews-Kaos_Resto_Bar-Santa_Cruz_Santa_Cruz_Department.html",
@@ -203,7 +203,7 @@ export default function TrajectorySection() {
           <div>
             <span className="section-kicker">
               <span className="kicker-line" />
-              02 / MI TRAYECTORIA &amp; HITOS
+              / MI TRAYECTORIA &amp; HITOS
             </span>
 
             <h2>
@@ -215,9 +215,7 @@ export default function TrajectorySection() {
 
           <p className="trajectory-intro">
             Desde 2019, llevando música y energía a diferentes
-            escenarios, eventos y experiencias. Cada presentación
-            forma parte de un recorrido construido con pasión por
-            la música.
+            escenarios, eventos y experiencias.
           </p>
         </div>
 

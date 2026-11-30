@@ -443,3 +443,78 @@
     animation: none;
   }
 }
+
+/* =========================================
+   FACHADA DE REPRODUCTORES (rendimiento)
+   Misma altura que el reproductor para no
+   provocar saltos de diseño al activarlo.
+========================================= */
+
+.embed-facade {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 300px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 90, 31, 0.28), transparent 60%),
+    #111;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.embed-facade-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.embed-facade-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.75), transparent 55%),
+    rgba(0, 0, 0, 0.18);
+}
+
+.embed-facade-play {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 10px 30px rgba(255, 90, 31, 0.45);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.embed-facade-label {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.embed-facade:hover .embed-facade-poster {
+  transform: scale(1.04);
+}
+
+.embed-facade:hover .embed-facade-play,
+.embed-facade:focus-visible .embed-facade-play {
+  transform: scale(1.08);
+  box-shadow: 0 14px 40px rgba(255, 90, 31, 0.65);
+}

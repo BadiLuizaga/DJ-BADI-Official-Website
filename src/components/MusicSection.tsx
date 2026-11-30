@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { preconnect } from "react-dom";
 import {
   ArrowUpRight,
   Headphones,
   Maximize2,
   Music2,
+  Play,
   Radio,
   Video,
   type LucideIcon,
@@ -39,6 +41,9 @@ type Track = {
   LiveIcon: LucideIcon;
   liveLabel: string;
   PlayerIcon: LucideIcon;
+  /** Portada oficial de la plataforma, mostrada antes de cargar el reproductor */
+  poster: string;
+  platform: string;
   status: string;
   player: { kind: "soundcloud" | "youtube"; title: string; src: string };
 };
@@ -57,6 +62,8 @@ const TRACKS: Track[] = [
     liveLabel: "DJ BADI / SOUND EXPERIENCE",
     PlayerIcon: Headphones,
     status: "ONLINE",
+    poster: "https://i1.sndcdn.com/artworks-GPb6QR7KA3CQPS7f-otByEw-t500x500.jpg",
+    platform: "SOUNDCLOUD",
     player: {
       kind: "soundcloud",
       title: "DJ BADI - House Mix Vol. 1 en SoundCloud",
@@ -76,6 +83,8 @@ const TRACKS: Track[] = [
     liveLabel: "YOUTUBE / SESIÓN EN VIVO",
     PlayerIcon: Video,
     status: "EN VIVO",
+    poster: "https://i.ytimg.com/vi/NXuMXYUddWc/hqdefault.jpg",
+    platform: "YOUTUBE",
     player: {
       kind: "youtube",
       title: "DJ BADI - Ella Quiere Beber (Anuel AA) Extended Edit",
@@ -157,28 +166,84 @@ function TrackLinks({ track }: { track: Track }) {
   );
 }
 
-/** Reproductor sin reproducción automática; carga diferida. */
-function Player({ track }: { track: Track }) {
-  if (track.player.kind === "soundcloud") {
+const PLAYER_ORIGINS = {
+  soundcloud: ["https://w.soundcloud.com", "https://widget.sndcdn.com"],
+  youtube: ["https://www.youtube.com", "https://www.google.com"],
+} as const;
+
+/**
+ * Reproductor oficial (SoundCloud / YouTube) sin reproducción automática.
+ *
+ * deferred: muestra primero una fachada ligera con la portada oficial y el
+ * botón de reproducir; el reproductor (~1 MB de JavaScript de terceros y sus
+ * cookies) solo se carga cuando la persona pulsa, y empieza a sonar con ese
+ * mismo gesto. Sin deferred (modo escenario) se carga directamente, como antes.
+ */
+function Player({ track, deferred = false }: { track: Track; deferred?: boolean }) {
+  const [activated, setActivated] = useState(!deferred);
+  const { kind, title, src } = track.player;
+
+  const warmUp = () => {
+    PLAYER_ORIGINS[kind].forEach((origin) => preconnect(origin));
+  };
+
+  if (!activated) {
+    return (
+      <button
+        type="button"
+        className={`embed-facade embed-facade-${kind}`}
+        onClick={() => setActivated(true)}
+        onPointerEnter={warmUp}
+        onFocus={warmUp}
+        aria-label={`Reproducir en ${track.platform}: ${title}`}
+      >
+        {/* Portada externa de la plataforma: next/image no la optimiza sin remotePatterns */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="embed-facade-poster"
+          src={track.poster}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="embed-facade-shade" />
+        <span className="embed-facade-play">
+          <Play size={26} fill="currentColor" />
+        </span>
+        <span className="embed-facade-label">
+          REPRODUCIR EN {track.platform}
+        </span>
+      </button>
+    );
+  }
+
+  // Tras pulsar la fachada, el reproductor arranca con el mismo gesto
+  const playerSrc = deferred
+    ? kind === "soundcloud"
+      ? src.replace("auto_play=false", "auto_play=true")
+      : `${src}?autoplay=1`
+    : src;
+
+  if (kind === "soundcloud") {
     return (
       <iframe
-        title={track.player.title}
+        title={title}
         width="100%"
         height="300"
         scrolling="no"
         frameBorder="0"
         allow="autoplay"
         loading="lazy"
-        src={track.player.src}
+        src={playerSrc}
       />
     );
   }
   return (
     <iframe
-      title={track.player.title}
+      title={title}
       width="100%"
       height="300"
-      src={track.player.src}
+      src={playerSrc}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowFullScreen
       loading="lazy"
@@ -283,7 +348,7 @@ export default function MusicSection() {
                         type="button"
                         className="music-stage-btn"
                         onClick={() => lightbox.open(index)}
-                        aria-label={`Abrir ${track.title} ${track.accent} en modo escenario`}
+                        aria-label={`Ampliar ${track.title} ${track.accent} en modo escenario`}
                       >
                         <Maximize2 size={13} />
                         <span>AMPLIAR</span>
@@ -299,7 +364,7 @@ export default function MusicSection() {
                       REPRODUCIENDO EN MODO ESCENARIO
                     </div>
                   ) : (
-                    <Player track={track} />
+                    <Player track={track} deferred />
                   )}
                 </div>
               </article>

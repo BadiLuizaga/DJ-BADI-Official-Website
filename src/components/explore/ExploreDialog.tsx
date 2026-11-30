@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
+import { createPortal } from "react-dom";
 
 import { padIndex } from "./ExploreControls";
 
@@ -53,7 +54,9 @@ export default function ExploreDialog({
   variant: string;
   children: ReactNode;
 }) {
-  return (
+  // Portal a <body>: la vista ampliada no queda limitada por la contención
+  // (content-visibility) ni por transforms de la sección que la abre.
+  return createPortal(
     <div
       className={`gallery-lightbox explore-dialog explore-dialog-${variant}`}
       role="dialog"
@@ -136,6 +139,7 @@ export default function ExploreDialog({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
