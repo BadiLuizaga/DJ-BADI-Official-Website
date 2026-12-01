@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type DatasetStatus = {
@@ -41,6 +42,11 @@ export default function AdminDashboard() {
           </div>
           <p className="admin-summary">{d.summary}</p>
           <code className="admin-file">src/data/{d.file}</code>
+          {d.name === "galeria" && (
+            <Link href="/admin/galeria" className="admin-link">
+              Administrar galería →
+            </Link>
+          )}
           {!d.valid && (
             <ul className="admin-errors">
               {d.errors.map((error) => (

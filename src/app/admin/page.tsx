@@ -4,7 +4,7 @@ export default function AdminPage() {
   return (
     <main className="admin-main">
       <header className="admin-header">
-        <span className="admin-kicker">PANEL LOCAL</span>
+        <span className="admin-kicker">PANEL ADMINISTRATIVO</span>
         <h1>DJ BADI · Contenido</h1>
         <p>
           Aquí se administran los datos de la página. Los cambios se guardan en

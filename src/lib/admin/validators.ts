@@ -158,6 +158,7 @@ export function validateGaleria(data: unknown): string[] {
     if (it.category !== "performances" && it.category !== "events") {
       e.push(`${at}: la categoría debe ser performances o events.`);
     }
+    if (it.hidden !== undefined && typeof it.hidden !== "boolean") e.push(`${at}: 'hidden' debe ser true o false.`);
     for (const k of ["width", "height"]) {
       if (!Number.isInteger(it[k]) || (it[k] as number) <= 0) e.push(`${at}: '${k}' debe ser un entero positivo.`);
     }

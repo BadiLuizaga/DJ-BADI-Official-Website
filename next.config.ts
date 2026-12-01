@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Sitio de una sola página: el CSS llega con el HTML y no bloquea el render
     inlineCss: true,
+    // El panel administrativo sube fotos de hasta 25 MB; el proxy las debe poder leer completas
+    proxyClientMaxBodySize: "30mb",
   },
 
   async headers() {

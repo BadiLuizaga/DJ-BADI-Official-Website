@@ -31,10 +31,24 @@ const CATEGORY_LABELS = {
 } as const;
 
 /** Las fotos se editan en src/data/galeria.json (las imágenes viven en public/gallery). */
-const GALLERY_ITEMS: GalleryItem[] = galeria.items.map((item) => {
-  const category = item.category as GalleryItem["category"];
-  return { ...item, category, categoryLabel: CATEGORY_LABELS[category] };
-});
+const GALLERY_ITEMS: GalleryItem[] = (
+  galeria.items as Array<(typeof galeria.items)[number] & { hidden?: boolean }>
+)
+  .filter((item) => !item.hidden)
+  .map((item) => {
+    const category = item.category as GalleryItem["category"];
+    return {
+      id: item.id,
+      src: item.src,
+      alt: item.alt,
+      title: item.title,
+      category,
+      categoryLabel: CATEGORY_LABELS[category],
+      location: item.location,
+      width: item.width,
+      height: item.height,
+    };
+  });
 
 type FilterType = "all" | "performances" | "events";
 

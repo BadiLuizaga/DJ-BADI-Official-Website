@@ -33,8 +33,11 @@ export function rejectAdminRequest(request: Request): Response | null {
     }
   }
 
-  if (request.method !== "GET" && !request.headers.get("content-type")?.includes("application/json")) {
-    return Response.json({ error: "Se esperaba JSON." }, { status: 415 });
+  // Las peticiones con cuerpo solo se aceptan como JSON o como subida de archivos
+  const hasBody = !["GET", "HEAD", "DELETE"].includes(request.method);
+  const type = request.headers.get("content-type") ?? "";
+  if (hasBody && !type.includes("application/json") && !type.includes("multipart/form-data")) {
+    return Response.json({ error: "Tipo de contenido no permitido." }, { status: 415 });
   }
   return null;
 }
