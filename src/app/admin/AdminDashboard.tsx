@@ -47,6 +47,16 @@ export default function AdminDashboard() {
               Administrar galería →
             </Link>
           )}
+          {d.name === "perfil" && (
+            <>
+              <Link href="/admin/perfil" className="admin-link">
+                Administrar perfil →
+              </Link>
+              <Link href="/admin/imagenes" className="admin-link">
+                Imágenes principales →
+              </Link>
+            </>
+          )}
           {d.name === "trayectoria" && (
             <Link href="/admin/trayectoria" className="admin-link">
               Administrar trayectoria →
