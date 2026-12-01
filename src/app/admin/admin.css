@@ -275,3 +275,28 @@
 .admin-photo-fields small a {
   color: #ff8a5c;
 }
+.admin-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.admin-list li,
+.admin-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.admin-list input,
+.admin-add-row input,
+.admin-card input[type="url"] {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #0c0c0c;
+  color: #f2f2f2;
+  font: inherit;
+  font-size: 0.9rem;
+}
