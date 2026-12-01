@@ -259,3 +259,19 @@
     grid-template-columns: 1fr;
   }
 }
+.admin-toolbar label.grow {
+  flex: 1;
+  min-width: 240px;
+}
+.admin-toolbar input[type="url"] {
+  padding: 8px 10px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #0c0c0c;
+  color: #f2f2f2;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.admin-photo-fields small a {
+  color: #ff8a5c;
+}

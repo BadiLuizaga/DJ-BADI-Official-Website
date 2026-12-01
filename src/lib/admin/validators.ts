@@ -133,9 +133,11 @@ export function validateMusica(data: unknown): string[] {
       if (!isHostIn(t.url, [...TRACK_HOSTS[kind]])) e.push(`${at}: el enlace público no corresponde a ${kind}.`);
       if (!isHostIn(t.embed, [...EMBED_HOSTS[kind]])) e.push(`${at}: el enlace del reproductor no corresponde a ${kind}.`);
     }
-    for (const k of ["number", "title", "accent", "subtitle", "playerTitle"]) {
+    for (const k of ["number", "title", "subtitle", "playerTitle"]) {
       if (!isText(t[k])) e.push(`${at}: falta '${k}'.`);
     }
+    if (typeof t.accent !== "string") e.push(`${at}: 'accent' debe ser texto (puede ir vacío).`);
+    if (t.hidden !== undefined && typeof t.hidden !== "boolean") e.push(`${at}: 'hidden' debe ser true o false.`);
     if (!isHttps(t.poster)) e.push(`${at}: la portada debe ser un enlace https.`);
   });
   return e;

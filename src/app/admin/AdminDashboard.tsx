@@ -47,6 +47,11 @@ export default function AdminDashboard() {
               Administrar galería →
             </Link>
           )}
+          {d.name === "musica" && (
+            <Link href="/admin/musica" className="admin-link">
+              Administrar música →
+            </Link>
+          )}
           {!d.valid && (
             <ul className="admin-errors">
               {d.errors.map((error) => (

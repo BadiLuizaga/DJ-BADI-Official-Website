@@ -72,21 +72,25 @@ const KINDS = {
   },
 };
 
-const TRACKS: Track[] = musica.tracks.map((t) => ({
-  ...KINDS[t.kind as keyof typeof KINDS],
-  id: t.id,
-  number: t.number,
-  title: t.title,
-  accent: t.accent,
-  subtitle: t.subtitle,
-  poster: t.poster,
-  url: t.url,
-  player: {
-    kind: t.kind as "soundcloud" | "youtube",
-    title: t.playerTitle,
-    src: t.embed,
-  },
-}));
+const TRACKS: Track[] = (
+  musica.tracks as Array<(typeof musica.tracks)[number] & { hidden?: boolean }>
+)
+  .filter((t) => !t.hidden)
+  .map((t) => ({
+    ...KINDS[t.kind as keyof typeof KINDS],
+    id: t.id,
+    number: t.number,
+    title: t.title,
+    accent: t.accent,
+    subtitle: t.subtitle,
+    poster: t.poster,
+    url: t.url,
+    player: {
+      kind: t.kind as "soundcloud" | "youtube",
+      title: t.playerTitle,
+      src: t.embed,
+    },
+  }));
 
 const FILTERS: FilterOption<FilterType>[] = [
   { value: "all", label: "TODOS", count: TRACKS.length },
