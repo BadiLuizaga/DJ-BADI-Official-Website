@@ -647,3 +647,251 @@ section[id] {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
+
+/* =========================================
+   REFINAMIENTO DE NAVEGACIÓN Y MICROINTERACCIONES
+========================================= */
+
+section[id] {
+  scroll-margin-top: 92px;
+}
+
+.navbar {
+  height: 82px;
+  padding-inline: clamp(16px, 1.8vw, 28px);
+  gap: clamp(16px, 2.2vw, 32px);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  background: rgba(8, 8, 8, 0.8);
+}
+
+.navbar-scrolled {
+  height: 72px;
+  background: rgba(8, 8, 8, 0.96);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+
+.brand {
+  gap: 10px;
+  font-size: 20px;
+  letter-spacing: -0.8px;
+}
+
+.nav-links {
+  gap: clamp(14px, 2vw, 30px);
+}
+
+.nav-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #d3cdc7;
+  font-size: 10px;
+  letter-spacing: 1.25px;
+}
+
+.nav-links a::after {
+  bottom: 5px;
+  height: 1px;
+}
+
+.booking {
+  min-height: 46px;
+  padding-inline: 17px;
+  border-radius: 2px;
+}
+
+.mobile-dock a {
+  min-height: 56px;
+  font-size: 10px;
+}
+
+.mobile-dock .mobile-dock-cta {
+  min-height: 56px;
+}
+
+.marquee-band {
+  padding-block: 36px 34px;
+  border-block-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(6, 6, 6, 0.78), rgba(6, 6, 6, 0.48));
+}
+
+.marquee-solid {
+  padding-block: 18px;
+  transform: rotate(-1deg) scale(1.015);
+  box-shadow: 0 12px 34px rgba(255, 90, 31, 0.2);
+}
+
+.marquee-outline {
+  margin-top: 18px;
+}
+
+.marquee-outline li {
+  -webkit-text-stroke-color: rgba(245, 241, 235, 0.54);
+}
+
+.count-up {
+  font-feature-settings: "tnum";
+}
+
+.footer-cta {
+  padding-block: clamp(88px, 10vw, 140px) clamp(72px, 8vw, 110px);
+}
+
+.footer-cta h2 {
+  max-width: 1200px;
+  margin-inline: auto;
+  font-size: clamp(46px, 7.6vw, 112px);
+  letter-spacing: -0.07em;
+}
+
+.footer-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(140px, 0.8fr) minmax(140px, 0.8fr);
+  gap: clamp(28px, 5vw, 72px);
+  padding-block: 54px;
+}
+
+.footer-col a {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.footer-top-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.floating-quick-action {
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  min-height: 50px;
+  z-index: 98;
+  padding-inline: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 90, 31, 0.18);
+}
+
+.floating-quick-action.is-hidden {
+  visibility: hidden;
+}
+
+@media (max-width: 1180px) and (min-width: 801px) {
+  .navbar {
+    gap: 14px;
+    padding-inline: 10px;
+  }
+
+  .nav-links {
+    gap: 14px;
+  }
+
+  .nav-links a {
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
+
+  .booking {
+    padding-inline: 12px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 800px) {
+  section[id] {
+    scroll-margin-top: 82px;
+  }
+
+  .navbar {
+    height: 72px;
+    padding-inline: 0;
+  }
+
+  .navbar-scrolled {
+    height: 66px;
+  }
+
+  .site {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-dock {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .mobile-dock a,
+  .mobile-dock .mobile-dock-cta {
+    min-height: 54px;
+  }
+
+  .floating-quick-action {
+    display: none;
+  }
+
+  .marquee-band {
+    padding-block: 26px 24px;
+  }
+
+  .marquee-solid li {
+    font-size: clamp(17px, 4.5vw, 24px);
+  }
+
+  .marquee-outline li {
+    font-size: clamp(30px, 8vw, 48px);
+  }
+
+  .footer-cta {
+    padding-block: 76px 58px;
+  }
+
+  .footer-cta h2 {
+    font-size: clamp(42px, 10vw, 76px);
+    line-height: 0.94;
+  }
+
+  .footer-grid {
+    gap: 26px 20px;
+    padding-block: 38px;
+  }
+
+  .footer {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand {
+    font-size: 17px;
+  }
+
+  .brand-symbol svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .booking {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+  }
+
+  .footer-col a {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .footer {
+    align-items: flex-start;
+  }
+
+  .footer > span {
+    max-width: calc(100% - 64px);
+  }
+}

@@ -7,6 +7,7 @@ import "../styles/music-section.css";
 import "../styles/gallery-section.css";
 import "../styles/booking-section.css";
 import "../styles/experience.css";
+import "../styles/desktop-editorial.css";
 
 /**
  * Dominio definitivo del sitio. Definir NEXT_PUBLIC_SITE_URL

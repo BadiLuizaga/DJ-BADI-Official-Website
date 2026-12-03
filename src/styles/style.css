@@ -1894,3 +1894,341 @@ img {
       image-set(url("/optimized/about-960.avif") type("image/avif") 1x, url("/optimized/about-1536.avif") type("image/avif") 2x, url("/optimized/about-960.webp") type("image/webp") 1x, url("/optimized/about-1536.webp") type("image/webp") 2x);
   }
 }
+
+/* =========================================
+   REFINAMIENTO EDITORIAL Y COMPOSICIÓN
+========================================= */
+
+.hero {
+  min-height: clamp(680px, calc(100svh - 85px), 900px);
+  padding: clamp(24px, 3vw, 40px) 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-top,
+.hero-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-content {
+  flex: 1;
+  min-height: 0;
+  padding-block: 34px;
+}
+
+.hero h1 {
+  font-size: clamp(112px, 17.4vw, 260px);
+  line-height: 0.7;
+  letter-spacing: -0.105em;
+}
+
+.hero .visual {
+  width: min(38vw, 480px);
+  right: 3%;
+}
+
+.hero-footer {
+  padding-top: 20px;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+
+.hero-description {
+  font-size: 15px;
+}
+
+.hero-booking,
+.hero-secondary-btn {
+  min-height: 52px;
+  justify-content: center;
+}
+
+.about-section {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(38px, 6vw, 92px);
+  padding-block: 128px 112px;
+}
+
+.about-photo {
+  min-height: clamp(480px, 48vw, 660px);
+  border-color: rgba(255, 90, 31, 0.3);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+}
+
+.about-content {
+  max-width: 720px;
+}
+
+.about-content h2 {
+  font-size: clamp(42px, 4.65vw, 76px);
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.about-content p {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.about-genres span {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+}
+
+.trajectory-heading-new h2 {
+  max-width: 900px;
+  margin: 22px 0 0;
+  font-size: clamp(50px, 6.7vw, 92px);
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+}
+
+.trajectory-grid {
+  grid-auto-rows: minmax(250px, auto);
+  gap: 20px;
+}
+
+.trajectory-card {
+  min-height: 100%;
+  padding: clamp(26px, 3vw, 42px);
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.3);
+}
+
+.trajectory-card::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.66) 54%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+}
+
+.trajectory-card h3 {
+  font-size: clamp(28px, 3.2vw, 42px);
+}
+
+.trajectory-card p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.venue-list span {
+  padding: 9px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.featured-event-new {
+  min-height: 210px;
+  margin-top: 28px;
+  padding: clamp(26px, 4vw, 48px);
+  border-radius: 3px;
+}
+
+@media (min-width: 801px) {
+  .trajectory-grid .trajectory-clubs {
+    grid-row: span 2;
+    min-height: 540px;
+  }
+
+  .trajectory-grid .trajectory-restobars,
+  .trajectory-grid .trajectory-events {
+    min-height: 260px;
+  }
+
+  .trajectory-grid .trajectory-collaborations {
+    grid-column: 1 / -1;
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 1000px) and (min-width: 801px) {
+  .about-section {
+    gap: 32px;
+    padding-block: 118px 96px;
+  }
+
+  .about-photo {
+    min-height: 500px;
+  }
+
+  .about-content h2 {
+    font-size: clamp(38px, 5vw, 56px);
+  }
+}
+
+@media (max-width: 800px) {
+  .hero {
+    min-height: 690px;
+    min-height: max(690px, calc(100svh - 75px));
+    padding-top: 24px;
+  }
+
+  .hero-top {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .hero-top > span:first-child {
+    max-width: 58%;
+    line-height: 1.6;
+  }
+
+  .hero-status-pill {
+    padding: 7px 10px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .hero-content {
+    min-height: 0;
+    padding: clamp(100px, 17vh, 150px) 0 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(88px, 21vw, 150px);
+  }
+
+  .hero .visual {
+    width: min(48vw, 235px);
+    top: 2%;
+    right: 0;
+    opacity: 0.66;
+  }
+
+  .hero-description {
+    max-width: 300px;
+    font-size: 14px;
+  }
+
+  .hero-actions {
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .hero-booking,
+  .hero-secondary-btn {
+    padding-inline: 18px;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+  }
+
+  .hero-footer {
+    padding-top: 16px;
+    font-size: 9px;
+    line-height: 1.6;
+  }
+
+  .about-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 104px 76px;
+  }
+
+  .about-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 4.5;
+    max-height: 620px;
+    background-position: center 35%;
+  }
+
+  .about-content h2 {
+    font-size: clamp(40px, 9.5vw, 64px);
+  }
+
+  .trajectory-heading-new h2 {
+    font-size: clamp(43px, 9.5vw, 68px);
+  }
+
+  .trajectory-grid {
+    grid-auto-rows: auto;
+  }
+
+  .trajectory-card {
+    min-height: 340px;
+  }
+
+  .trajectory-grid .trajectory-clubs,
+  .trajectory-grid .trajectory-restobars,
+  .trajectory-grid .trajectory-events,
+  .trajectory-grid .trajectory-collaborations {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .featured-event-new {
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    min-height: 660px;
+    min-height: max(660px, calc(100svh - 75px));
+  }
+
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+  }
+
+  .hero-top > span:first-child {
+    font-size: 8px;
+    letter-spacing: 0.6px;
+  }
+
+  .hero-status-pill {
+    font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+
+  .hero-content {
+    padding-top: clamp(96px, 16vh, 128px);
+  }
+
+  .hero h1 {
+    font-size: clamp(80px, 20.5vw, 112px);
+  }
+
+  .hero-actions {
+    align-items: stretch;
+  }
+
+  .hero-actions a {
+    flex: 1 1 auto;
+  }
+
+  .about-section {
+    padding-block: 92px 68px;
+  }
+
+  .about-photo {
+    aspect-ratio: 4 / 4.8;
+  }
+
+  .about-photo-caption {
+    left: 16px;
+    bottom: 16px;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+  }
+
+  .about-content p {
+    font-size: 14px;
+  }
+
+  .trajectory-card {
+    min-height: 320px;
+    padding: 22px;
+  }
+}

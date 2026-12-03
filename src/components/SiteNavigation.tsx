@@ -113,18 +113,18 @@ export default function SiteNavigation() {
         ))}
       </nav>
 
-      {/* Acceso rápido a WhatsApp: se oculta en Booking y en el cierre,
-          donde ya hay accesos directos y taparía el formulario */}
+      {/* Se oculta sobre el retrato y Booking para no cubrir contenido. En móvil,
+          el dock ya ofrece el acceso principal a las secciones. */}
       <a
         href={WHATSAPP_QUICK_URL}
         target="_blank"
         rel="noopener noreferrer"
         className={`floating-quick-action ${
-          active === "contact" ? "is-hidden" : ""
+          active === "about" || active === "contact" ? "is-hidden" : ""
         }`}
         aria-label="Contactar a DJ BADI por WhatsApp"
-        tabIndex={active === "contact" ? -1 : undefined}
-        aria-hidden={active === "contact" ? true : undefined}
+        tabIndex={active === "about" || active === "contact" ? -1 : undefined}
+        aria-hidden={active === "about" || active === "contact" ? true : undefined}
       >
         <MessageCircle size={18} />
         <span>RESERVAR / WHATSAPP</span>

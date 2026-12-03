@@ -724,3 +724,144 @@
     letter-spacing: -3px;
   }
 }
+
+/* =========================================
+   GALERÍA EDITORIAL Y CONTROLES TÁCTILES
+========================================= */
+
+.gallery-section {
+  padding-block: clamp(100px, 11vw, 150px);
+  background:
+    radial-gradient(circle at 16% 28%, rgba(255, 90, 31, 0.06), transparent 42%),
+    linear-gradient(180deg, rgba(6, 6, 6, 0.88), rgba(9, 9, 9, 0.98));
+}
+
+.gallery-heading {
+  gap: clamp(28px, 6vw, 84px);
+  margin-bottom: 48px;
+}
+
+.gallery-heading h2 {
+  font-size: clamp(68px, 9.2vw, 124px);
+  letter-spacing: -0.075em;
+}
+
+.gallery-heading > p {
+  max-width: 450px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.gallery-filters {
+  gap: 10px;
+  margin-bottom: 34px;
+}
+
+.gallery-filter-btn {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-size: 11px;
+  letter-spacing: 1.3px;
+}
+
+.gallery-masonry {
+  column-gap: 22px;
+}
+
+.gallery-item {
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.34);
+}
+
+.gallery-item:hover {
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 90, 31, 0.14);
+}
+
+.gallery-overlay {
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.gallery-overlay-bottom h3 {
+  font-size: 16px;
+  letter-spacing: 0.7px;
+}
+
+.gallery-overlay-bottom p {
+  font-size: 12px;
+  letter-spacing: 1.2px;
+}
+
+.lightbox-close-btn,
+.lightbox-nav-btn {
+  width: 48px;
+  height: 48px;
+}
+
+.gallery-lightbox {
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+@media (max-width: 1024px) {
+  .gallery-masonry {
+    column-gap: 18px;
+  }
+}
+
+@media (max-width: 800px) {
+  .gallery-section {
+    padding-block: 82px;
+  }
+
+  .gallery-heading {
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  .gallery-heading h2 {
+    font-size: clamp(54px, 13vw, 84px);
+  }
+
+  .gallery-heading > p {
+    font-size: 13px;
+  }
+
+  .gallery-filter-btn {
+    min-height: 46px;
+    padding-inline: 17px;
+  }
+
+  .gallery-item {
+    flex-basis: min(86%, 560px);
+    border-radius: 3px;
+  }
+
+  .gallery-image-wrapper {
+    aspect-ratio: 4 / 4.7;
+  }
+
+  .gallery-overlay {
+    padding: 18px;
+  }
+
+  .gallery-carousel-arrows button {
+    width: 46px;
+    height: 46px;
+  }
+
+  .gallery-lightbox {
+    padding: max(56px, env(safe-area-inset-top)) 12px
+      max(12px, env(safe-area-inset-bottom));
+  }
+
+  .lightbox-content {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 3px;
+  }
+
+  .lightbox-image-container {
+    max-width: 100%;
+  }
+}
