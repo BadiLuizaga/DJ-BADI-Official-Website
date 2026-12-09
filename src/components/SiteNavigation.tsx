@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -14,6 +15,9 @@ import {
 
 import { SECTIONS, WHATSAPP_QUICK_URL } from "@/data/sections";
 import { useActiveSection } from "@/hooks/useActiveSection";
+
+// Acceso privado: se carga solo cuando se abre (no pesa en la carga normal)
+const AdminLoginModal = dynamic(() => import("@/components/admin/AdminLoginModal"));
 
 const SECTION_IDS = ["top", ...SECTIONS.map((s) => s.id)] as const;
 
@@ -35,6 +39,19 @@ export default function SiteNavigation() {
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const active = useActiveSection(SECTION_IDS);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const lastBrandClick = useRef(0);
+
+  // Doble clic (o doble toque) sobre el logotipo abre el acceso privado
+  const onBrandClick = () => {
+    const now = Date.now();
+    if (now - lastBrandClick.current < 400) {
+      lastBrandClick.current = 0;
+      setLoginOpen(true);
+    } else {
+      lastBrandClick.current = now;
+    }
+  };
 
   useEffect(() => {
     let frame = 0;
@@ -64,7 +81,7 @@ export default function SiteNavigation() {
         className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}
         aria-label="Navegación principal"
       >
-        <a href="#top" className="brand" aria-label="DJ BADI, volver al inicio">
+        <a href="#top" className="brand" aria-label="DJ BADI, volver al inicio" onClick={onBrandClick}>
           <span className="brand-symbol">
             <Zap size={26} />
           </span>
@@ -92,6 +109,8 @@ export default function SiteNavigation() {
 
         <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       </nav>
+
+      {loginOpen && <AdminLoginModal onClose={() => setLoginOpen(false)} />}
 
       {/* Índice lateral (escritorio) */}
       <nav

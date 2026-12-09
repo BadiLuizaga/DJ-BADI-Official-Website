@@ -1,4 +1,5 @@
 import AdminDashboard from "./AdminDashboard";
+import LogoutButton from "./LogoutButton";
 
 export default function AdminPage() {
   return (
@@ -13,6 +14,9 @@ export default function AdminPage() {
         </p>
       </header>
       <AdminDashboard />
+      <p style={{ marginTop: 32 }}>
+        <LogoutButton />
+      </p>
     </main>
   );
 }

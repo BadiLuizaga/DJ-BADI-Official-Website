@@ -1,0 +1,80 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+}
+.dialog {
+  width: min(380px, 100%);
+  padding: 28px 24px 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #0d0d0d;
+  color: var(--foreground);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+.title {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+.field {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+.field input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #151515;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px; /* evita el zoom automático en iOS */
+}
+.field input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+.error {
+  min-height: 18px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #ff9b9b;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.actions button {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #181818;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button.primary {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #080808;
+}
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
