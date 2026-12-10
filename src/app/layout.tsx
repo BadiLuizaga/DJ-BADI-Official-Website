@@ -97,18 +97,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   // Precarga de la imagen del Hero (elemento LCP), con el mismo criterio que el CSS
-  preload("/optimized/hero-1536.avif", {
+  preload("/optimized/hero-94e76cc0-1536.avif", {
     as: "image",
     type: "image/avif",
     media: "(min-width: 801px)",
-    imageSrcSet: "/optimized/hero-1536.avif 1x",
+    imageSrcSet: "/optimized/hero-94e76cc0-1536.avif 1x",
     fetchPriority: "high",
   });
-  preload("/optimized/hero-900.avif", {
+  preload("/optimized/hero-94e76cc0-900.avif", {
     as: "image",
     type: "image/avif",
     media: "(max-width: 800px)",
-    imageSrcSet: "/optimized/hero-900.avif 1x, /optimized/hero-1536.avif 2x",
+    imageSrcSet: "/optimized/hero-94e76cc0-900.avif 1x, /optimized/hero-94e76cc0-1536.avif 2x",
     fetchPriority: "high",
   });
 
