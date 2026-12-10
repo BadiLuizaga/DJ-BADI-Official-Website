@@ -1,7 +1,10 @@
+import { connection } from "next/server";
+
 import { rejectAdminRequest } from "@/lib/admin/guard";
 import { currentPreview, SLOTS, type SlotName } from "@/lib/admin/site-images";
 
 export async function GET(request: Request) {
+  await connection(); // sin esto, el build deja la respuesta fija (404)
   const rejected = rejectAdminRequest(request);
   if (rejected) return rejected;
   const slots = await Promise.all(
