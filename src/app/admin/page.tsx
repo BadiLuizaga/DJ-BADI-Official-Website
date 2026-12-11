@@ -1,13 +1,21 @@
-import AdminDashboard from "./AdminDashboard";
+import { connection } from "next/server";
 
-export default function AdminPage() {
+import { readSummary } from "@/lib/analytics/server";
+
+import AdminDashboard from "./AdminDashboard";
+import { TrafficMetrics } from "./_components/Analytics";
+
+export default async function AdminPage() {
+  await connection();
+  const result = await readSummary(30);
+
   return (
     <main className="admin-main">
       <div className="admin-header">
         <h1>Resumen</h1>
-        <p>El estado de tu sitio y accesos directos a lo que más se edita.</p>
+        <p>Tráfico, contenido y redes de DJ BADI.</p>
       </div>
-      <AdminDashboard />
+      <AdminDashboard traffic={<TrafficMetrics result={result} days={30} />} />
     </main>
   );
 }

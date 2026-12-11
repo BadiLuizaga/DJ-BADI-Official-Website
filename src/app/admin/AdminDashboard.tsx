@@ -2,7 +2,7 @@
 
 import { CalendarDays, ImagePlus, Music2, User } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type DatasetStatus = {
   name: string;
@@ -12,8 +12,6 @@ type DatasetStatus = {
   valid: boolean;
   errors: string[];
 };
-
-const WEB_METRICS = ["Visitantes únicos", "Visitas", "Sesiones", "Clics en WhatsApp"];
 
 const ACTIONS = [
   { href: "/admin/galeria", label: "Subir fotos", Icon: ImagePlus },
@@ -27,7 +25,7 @@ const SOCIAL = [
   { href: "/admin/tiktok", network: "TikTok", handle: "@badi_luizaga" },
 ];
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ traffic }: { traffic: ReactNode }) {
   const [datasets, setDatasets] = useState<DatasetStatus[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -52,15 +50,7 @@ export default function AdminDashboard() {
             Ver analítica
           </Link>
         </div>
-        <dl className="admin-metrics">
-          {WEB_METRICS.map((label) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd aria-label="Sin datos">—</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="admin-note">La medición aún no está activada. No se muestran cifras estimadas.</p>
+        {traffic}
       </section>
 
       <div className="admin-columns">
@@ -144,7 +134,7 @@ export default function AdminDashboard() {
             <h2 id="activity">Actividad reciente</h2>
             <div className="admin-empty">
               <p>Aún no se registra actividad.</p>
-              <small>El historial de cambios requiere la base de datos.</small>
+              <small>Los cambios de contenido todavía no se guardan en un historial.</small>
             </div>
           </section>
         </div>

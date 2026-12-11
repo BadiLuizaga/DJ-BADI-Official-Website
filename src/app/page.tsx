@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUpRight, Zap } from "lucide-react";
 
 import { artist } from "@/data/artist";
 import PageEffects from "@/components/PageEffects";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import SiteNavigation from "@/components/SiteNavigation";
 import MarqueeBand from "@/components/MarqueeBand";
 import TrajectorySection from "@/components/TrajectorySection";
@@ -19,6 +20,7 @@ export default function Home() {
   return (
     <main className="site">
       <PageEffects />
+      <SiteAnalytics />
       <SiteNavigation />
 
       {/* INICIO / HERO */}

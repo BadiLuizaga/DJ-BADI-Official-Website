@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { artist, whatsappUrl } from "@/data/artist";
+import { track } from "@/lib/analytics/client";
 
 const WHATSAPP_PHONE = artist.whatsapp.phone;
 const DIRECT_WHATSAPP_URL = whatsappUrl(artist.whatsapp.directMessage);
@@ -158,6 +159,7 @@ export default function BookingSection() {
     const encoded = encodeURIComponent(fullMessage);
     const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encoded}`;
 
+    track("booking_submit");
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 

@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+
+import { NO_TRACK_KEY } from "@/lib/analytics/events";
 
 const GROUPS = [
   {
@@ -75,6 +77,9 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
 
 export default function AdminShell({ children, readOnly }: { children: React.ReactNode; readOnly: boolean }) {
   const pathname = usePathname();
+
+  // Este navegador es del administrador: sus visitas a la landing no se miden
+  useEffect(() => localStorage.setItem(NO_TRACK_KEY, "1"), []);
   const drawer = useRef<HTMLDialogElement>(null);
   const current = GROUPS.flatMap((g) => g.items).find((i) => i.href === pathname);
   const close = () => drawer.current?.close();
