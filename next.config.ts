@@ -3,7 +3,15 @@ import type { NextConfig } from "next";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 const ONE_WEEK = 60 * 60 * 24 * 7;
 
+// El panel lee estos archivos del disco en tiempo de ejecución: Next.js no
+// los detecta solo y sin esto no viajan con las funciones en Vercel.
+const ADMIN_FILES = ["./src/data/**/*", "./src/styles/**/*", "./src/app/**/*.tsx", "./src/components/**/*.tsx", "./public/optimized/*"];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/admin/**": ADMIN_FILES,
+    "/api/admin/**": ADMIN_FILES,
+  },
   cacheComponents: true,
   partialPrefetching: true,
 

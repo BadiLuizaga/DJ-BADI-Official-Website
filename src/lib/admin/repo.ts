@@ -19,7 +19,9 @@ function github() {
   const token = process.env.GITHUB_TOKEN?.trim();
   const repo = process.env.GITHUB_REPO?.trim();
   if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo ?? "")) return null;
-  return { token, repo: repo!, branch: process.env.GITHUB_BRANCH?.trim() || "main" };
+  // En un Preview se lee y guarda en su propia rama, nunca en main
+  const branch = process.env.GITHUB_BRANCH?.trim() || process.env.VERCEL_GIT_COMMIT_REF?.trim() || "main";
+  return { token, repo: repo!, branch };
 }
 
 export function contentMode(): ContentMode {
@@ -75,7 +77,10 @@ export async function readRepoFile(file: string): Promise<Buffer | null> {
 
 export async function readRepoText(file: string): Promise<string> {
   const data = await readRepoFile(file);
-  if (!data) throw new UploadError(`No existe ${file}.`);
+  if (!data) {
+    const source = contentMode() === "github" ? `GitHub (${github()!.repo}, rama ${github()!.branch})` : "el servidor";
+    throw new UploadError(`No se encontró ${file} en ${source}.`);
+  }
   return data.toString("utf8");
 }
 
