@@ -1,19 +1,19 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 
 import sharp from "sharp";
+
+import { UploadError } from "./errors";
+import { readRepoFile, type Change } from "./repo";
+
+export { UploadError };
 
 export const CATEGORIES = ["performances", "events"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_SIDE = 2000;
-const GALLERY_ROOT = path.join(process.cwd(), "public", "gallery");
-
-export class UploadError extends Error {}
 
 export const isCategory = (v: unknown): v is Category =>
   typeof v === "string" && (CATEGORIES as readonly string[]).includes(v);
@@ -73,25 +73,18 @@ export async function processImage(input: Buffer) {
   return { data, width: info.width, height: info.height };
 }
 
-/** Guarda la imagen en public/gallery/<categoría>/ y devuelve su ruta pública. */
-export async function saveImage(category: Category, name: string, data: Buffer): Promise<string> {
-  const dir = path.join(GALLERY_ROOT, category);
-  await fs.mkdir(dir, { recursive: true });
+/** Prepara la imagen para public/gallery/<categoría>/; se escribe al guardar la galería. */
+export function newImage(category: Category, name: string, data: Buffer) {
   const file = `${slugify(name)}-${randomBytes(3).toString("hex")}.webp`;
-  await fs.writeFile(path.join(dir, file), data);
-  return `/gallery/${category}/${file}`;
+  const change: Change = { path: `public/gallery/${category}/${file}`, content: data };
+  return { src: `/gallery/${category}/${file}`, change };
 }
 
-/** Ruta absoluta de una imagen de la galería; null si cae fuera de public/gallery. */
-export function resolveGalleryFile(src: string): string | null {
-  if (!src.startsWith("/gallery/")) return null;
-  const abs = path.resolve(process.cwd(), "public", `.${src}`);
-  return abs.startsWith(GALLERY_ROOT + path.sep) ? abs : null;
-}
+const SAFE_SRC = /^\/gallery\/(performances|events)\/(?!\.)[^/\\]+$/;
 
-/** Borra el archivo solo si ninguna foto restante lo usa. */
-export async function removeImageIfUnused(src: string, remaining: { src: string }[]) {
-  if (remaining.some((item) => item.src === src)) return;
-  const abs = resolveGalleryFile(src);
-  if (abs) await fs.rm(abs, { force: true });
+/** Borrado del archivo, solo si existe y ninguna foto restante lo usa. */
+export async function unusedImage(src: string, remaining: { src: string }[]): Promise<Change[]> {
+  if (!SAFE_SRC.test(src) || remaining.some((item) => item.src === src)) return [];
+  const path = `public${src}`;
+  return (await readRepoFile(path)) ? [{ path, content: null }] : [];
 }

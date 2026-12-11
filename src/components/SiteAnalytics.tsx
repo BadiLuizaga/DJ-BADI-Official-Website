@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 
 import { track } from "@/lib/analytics/client";
-import type { EventType } from "@/lib/analytics/events";
+import { NO_TRACK_KEY, type EventType } from "@/lib/analytics/events";
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const LINK_HOSTS: [string, EventType, string][] = [
   ["soundcloud.com", "music_link", "SoundCloud"],
@@ -34,15 +36,38 @@ function classify(target: Element): [EventType, string?] | null {
   return found ? [found[1], found[2]] : null;
 }
 
-let pageviewSent = false;
+/** Carga GA4 solo en el sitio publicado, y nunca en el navegador del administrador. */
+function loadAnalytics() {
+  if (!GA_ID || window.gtag || process.env.NODE_ENV !== "production") return;
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) return;
+  if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
+  try {
+    if (localStorage.getItem(NO_TRACK_KEY)) return;
+  } catch {
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    // gtag.js espera el objeto `arguments`, no un array
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  };
+  window.gtag("js", new Date());
+  window.gtag("config", GA_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
+  document.head.append(script);
+}
 
 /** Medición de la landing. No dibuja nada. */
 export default function SiteAnalytics() {
   useEffect(() => {
-    if (!pageviewSent) {
-      pageviewSent = true;
-      track("pageview");
-    }
+    loadAnalytics();
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const found = classify(event.target);

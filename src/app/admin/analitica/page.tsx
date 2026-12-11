@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { readSummary } from "@/lib/analytics/server";
+import { readSummary } from "@/lib/analytics/ga";
 
 import { DailyChart, Interactions, TrafficMetrics } from "../_components/Analytics";
 

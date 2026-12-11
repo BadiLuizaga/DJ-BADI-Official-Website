@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { confirmPublish, shrinkForUpload } from "../_components/publish";
+
 type Item = {
   id: string;
   src: string;
@@ -75,6 +77,7 @@ export default function GalleryManager() {
 
   const save = async () => {
     if (!items) return;
+    if (!confirmPublish()) return;
     setBusy(true);
     const res = await fetch("/api/admin/data/galeria", {
       method: "PUT",
@@ -83,13 +86,17 @@ export default function GalleryManager() {
     });
     if (res.ok) {
       setDirty(false);
-      setMessage({ kind: "ok", text: "Cambios guardados en src/data/galeria.json." });
+      setMessage({ kind: "ok", text: "Cambios guardados." });
     } else setMessage(await readError(res));
     setBusy(false);
   };
 
   const upload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (!confirmPublish()) {
+      if (uploadRef.current) uploadRef.current.value = "";
+      return;
+    }
     setBusy(true);
     setMessage(null);
     let done = 0;
@@ -99,7 +106,7 @@ export default function GalleryManager() {
         break;
       }
       const form = new FormData();
-      form.set("file", file);
+      form.set("file", await shrinkForUpload(file));
       form.set("category", uploadCategory);
       const res = await fetch("/api/admin/gallery", { method: "POST", body: form });
       if (!res.ok) {
@@ -122,12 +129,16 @@ export default function GalleryManager() {
   const replace = async (file: File | undefined) => {
     const id = replaceTarget.current;
     if (!file || !id) return;
+    if (!confirmPublish()) {
+      if (replaceRef.current) replaceRef.current.value = "";
+      return;
+    }
     if (!ACCEPTED.includes(file.type) || file.size > MAX_BYTES) {
       return setMessage({ kind: "error", text: "Usa una imagen JPG, PNG o WebP de hasta 25 MB." });
     }
     setBusy(true);
     const form = new FormData();
-    form.set("file", file);
+    form.set("file", await shrinkForUpload(file));
     const res = await fetch(`/api/admin/gallery/${id}/image`, { method: "POST", body: form });
     if (res.ok) {
       await load();
@@ -138,6 +149,7 @@ export default function GalleryManager() {
   };
 
   const remove = async (id: string) => {
+    if (!confirmPublish()) return;
     setBusy(true);
     setConfirmDelete(null);
     const res = await fetch(`/api/admin/gallery/${id}`, { method: "DELETE" });

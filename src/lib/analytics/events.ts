@@ -1,6 +1,5 @@
-/** Tipos de evento; deben coincidir con el check de la tabla analytics_events. */
+/** Eventos propios que se envían a Google Analytics 4. */
 export const EVENT_TYPES = [
-  "pageview",
   "whatsapp_click",
   "booking_click",
   "booking_submit",

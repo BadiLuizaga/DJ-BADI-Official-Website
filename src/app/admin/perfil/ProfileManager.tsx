@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { confirmPublish } from "../_components/publish";
+
 type Perfil = {
   name: string;
   fullName: string;
@@ -45,6 +47,7 @@ export default function ProfileManager() {
 
   const save = async () => {
     if (!data) return;
+    if (!confirmPublish()) return;
     setBusy(true);
     const social = { ...data.social };
     if (!social.instagram?.trim()) delete social.instagram;
@@ -61,7 +64,7 @@ export default function ProfileManager() {
     if (res.ok) {
       setData(payload);
       setDirty(false);
-      setMessage({ kind: "ok", text: "Cambios guardados en src/data/perfil.json." });
+      setMessage({ kind: "ok", text: "Cambios guardados." });
     } else {
       try {
         const j = (await res.json()) as { error?: string; errors?: string[] };

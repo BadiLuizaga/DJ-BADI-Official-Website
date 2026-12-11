@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { confirmPublish } from "../_components/publish";
+
 type Track = {
   id: string;
   kind: "soundcloud" | "youtube";
@@ -78,6 +80,7 @@ export default function MusicManager() {
 
   const save = async () => {
     if (!tracks) return;
+    if (!confirmPublish()) return;
     setBusy(true);
     // La numeración sigue el orden de la lista: 001, 002, 003...
     const numbered = tracks.map((t, i) => ({ ...t, number: String(i + 1).padStart(3, "0") }));
@@ -89,13 +92,13 @@ export default function MusicManager() {
     if (res.ok) {
       setTracks(numbered);
       setDirty(false);
-      setMessage({ kind: "ok", text: "Cambios guardados en src/data/musica.json." });
+      setMessage({ kind: "ok", text: "Cambios guardados." });
     } else setMessage(await readError(res));
     setBusy(false);
   };
 
   const add = async () => {
-    if (!link.trim()) return;
+    if (!link.trim() || !confirmPublish()) return;
     setBusy(true);
     setMessage(null);
     const res = await fetch("/api/admin/music", {

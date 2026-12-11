@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { confirmPublish, shrinkForUpload } from "../_components/publish";
+
 type Slot = { slot: string; label: string; hint: string; preview: string | null };
 type Message = { kind: "ok" | "error"; text: string } | null;
 
@@ -22,10 +24,11 @@ export default function ImagesManager() {
   }, [load]);
 
   const upload = async (slot: string, file: File) => {
+    if (!confirmPublish()) return;
     setBusy(slot);
     setMessage(null);
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", await shrinkForUpload(file));
     const res = await fetch(`/api/admin/images/${slot}`, { method: "POST", body: form });
     if (res.ok) {
       await load();

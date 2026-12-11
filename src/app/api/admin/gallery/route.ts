@@ -2,9 +2,8 @@ import { DATASETS } from "@/lib/admin/datasets";
 import { rejectAdminRequest } from "@/lib/admin/guard";
 import {
   isCategory,
+  newImage,
   processImage,
-  removeImageIfUnused,
-  saveImage,
   titleFromFilename,
   uniqueId,
   UploadError,
@@ -17,7 +16,6 @@ export async function POST(request: Request) {
   const rejected = rejectAdminRequest(request);
   if (rejected) return rejected;
 
-  let savedSrc: string | null = null;
   try {
     const { form, file } = await fileFrom(request);
     const category = asText(form.get("category"));
@@ -27,9 +25,11 @@ export async function POST(request: Request) {
     const gallery = (await readDataset("galeria")) as { items: GalleryRecord[] };
 
     const title = asText(form.get("title")) || titleFromFilename(file.name) || "FOTO";
+    const id = uniqueId(title, gallery.items.map((i) => i.id));
+    const image = newImage(category, title, data);
     const item: GalleryRecord = {
-      id: uniqueId(title, gallery.items.map((i) => i.id)),
-      src: (savedSrc = await saveImage(category, title, data)),
+      id,
+      src: image.src,
       alt: asText(form.get("alt")) || `DJ BADI - ${title}`,
       title,
       category,
@@ -40,14 +40,10 @@ export async function POST(request: Request) {
 
     const next = { ...gallery, items: [...gallery.items, item] };
     const errors = DATASETS.galeria.validate(next);
-    if (errors.length > 0) {
-      await removeImageIfUnused(savedSrc, []);
-      return Response.json({ error: "Datos inválidos.", errors }, { status: 422 });
-    }
-    await writeDataset("galeria", next);
+    if (errors.length > 0) return Response.json({ error: "Datos inválidos.", errors }, { status: 422 });
+    await writeDataset("galeria", next, [image.change]);
     return Response.json({ ok: true, item });
   } catch (error) {
-    if (savedSrc) await removeImageIfUnused(savedSrc, []);
     return errorResponse(error);
   }
 }

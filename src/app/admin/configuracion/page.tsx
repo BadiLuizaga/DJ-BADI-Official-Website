@@ -1,7 +1,28 @@
 import { connection } from "next/server";
 
 import { getAdminConfig, SESSION_SECONDS } from "@/lib/admin/auth";
+import { contentMode } from "@/lib/admin/repo";
+import { GA_ENV } from "@/lib/analytics/ga";
+import { NETWORKS } from "@/lib/social/networks";
 import LogoutButton from "../LogoutButton";
+
+const CONTENT_STATUS = {
+  github: "Guarda en GitHub y publica",
+  local: "Guarda en los archivos de este equipo",
+  readonly: "Solo lectura",
+};
+
+/** Qué variables faltan para cada conexión (nunca se muestran sus valores). */
+function connections() {
+  const missing = (names: readonly string[]) => names.filter((n) => !process.env[n]?.trim());
+  return [
+    { name: "Guardado en GitHub", missing: missing(["GITHUB_TOKEN", "GITHUB_REPO"]) },
+    { name: "Medición del sitio (GA4)", missing: missing(["NEXT_PUBLIC_GA_ID"]) },
+    { name: "Estadísticas de GA4 en el panel", missing: missing(GA_ENV) },
+    { name: "Instagram", missing: missing(NETWORKS.instagram.env) },
+    { name: "TikTok", missing: missing(NETWORKS.tiktok.env) },
+  ];
+}
 
 export default async function AdminSettingsPage() {
   await connection(); // el usuario se lee al atender la petición, no en el build
@@ -27,6 +48,19 @@ export default async function AdminSettingsPage() {
           </div>
         </dl>
         <LogoutButton />
+      </section>
+
+      <section className="admin-card">
+        <h2>Conexiones</h2>
+        <p className="admin-summary">Contenido: {CONTENT_STATUS[contentMode()]}.</p>
+        <dl className="admin-facts">
+          {connections().map((c) => (
+            <div key={c.name}>
+              <dt>{c.name}</dt>
+              <dd>{c.missing.length === 0 ? "Variables configuradas" : `Falta ${c.missing.join(", ")}`}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="admin-card">

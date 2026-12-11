@@ -1,32 +1,25 @@
 import "server-only";
 
-import { promises as fs } from "node:fs";
-import path from "node:path";
-
 import { DATASETS, type DatasetName } from "./datasets";
+import { commitFiles, readRepoText, type Change } from "./repo";
 
-const DATA_DIR = path.join(process.cwd(), "src", "data");
 const MAX_BYTES = 200 * 1024;
 
-const filePath = (name: DatasetName) => path.join(DATA_DIR, DATASETS[name].file);
+const filePath = (name: DatasetName) => `src/data/${DATASETS[name].file}`;
 
 export async function readDataset(name: DatasetName): Promise<unknown> {
-  return JSON.parse(await fs.readFile(filePath(name), "utf8"));
+  return JSON.parse(await readRepoText(filePath(name)));
 }
 
-/** Escribe con el mismo formato del repo (2 espacios + salto final), primero a un temporal. */
-export async function writeDataset(name: DatasetName, data: unknown): Promise<void> {
+/**
+ * Escribe con el mismo formato del repo (2 espacios + salto final). `extra`
+ * son archivos que deben guardarse en el mismo commit (p. ej. la foto nueva).
+ */
+export async function writeDataset(name: DatasetName, data: unknown, extra: Change[] = []): Promise<void> {
   const text = `${JSON.stringify(data, null, 2)}\n`;
   if (Buffer.byteLength(text) > MAX_BYTES) throw new Error("El archivo es demasiado grande.");
-
-  const target = filePath(name);
-  const tmp = `${target}.tmp-${process.pid}`;
-  await fs.writeFile(tmp, text, "utf8");
-  try {
-    await fs.rename(tmp, target);
-  } catch {
-    // Algunos sistemas de archivos no permiten reemplazar: se escribe directo
-    await fs.writeFile(target, text, "utf8");
-    await fs.rm(tmp, { force: true });
-  }
+  await commitFiles(`Panel: actualiza ${DATASETS[name].label.toLowerCase()}`, [
+    ...extra,
+    { path: filePath(name), content: text },
+  ]);
 }

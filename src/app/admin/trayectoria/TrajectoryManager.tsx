@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { confirmPublish } from "../_components/publish";
+
 type Collab = { name: string; instagram: string; description: string };
 type Data = {
   venues: { clubs: string[]; restoBars: string[]; restoBarsReference: string };
@@ -108,6 +110,7 @@ export default function TrajectoryManager() {
 
   const save = async () => {
     if (!data) return;
+    if (!confirmPublish()) return;
     setBusy(true);
     const clean = (list: string[]) => list.map((s) => s.trim());
     const payload: Data = {
@@ -131,7 +134,7 @@ export default function TrajectoryManager() {
     if (res.ok) {
       setData(payload);
       setDirty(false);
-      setMessage({ kind: "ok", text: "Cambios guardados en src/data/trayectoria.json." });
+      setMessage({ kind: "ok", text: "Cambios guardados." });
     } else setMessage(await readError(res));
     setBusy(false);
   };

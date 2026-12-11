@@ -1,4 +1,4 @@
-import { analyticsCollecting, type Summary, type SummaryResult } from "@/lib/analytics/server";
+import type { Summary, SummaryResult } from "@/lib/analytics/ga";
 
 const number = new Intl.NumberFormat("es-BO");
 const formatDay = (day: string) => day.split("-").reverse().join("/");
@@ -38,14 +38,12 @@ export function TrafficMetrics({ result, days }: { result: SummaryResult; days: 
       </dl>
       <p className="admin-note">
         {data
-          ? `Últimos ${days} días. Se recopilan datos desde el ${formatDay(data.since!)}.`
+          ? `Últimos ${days} días. Se recopilan datos desde el ${formatDay(data.since!)}. Google puede tardar hasta 48 horas en actualizar las cifras.`
           : result.state === "unconfigured"
-            ? "La medición no está activada: faltan las variables SUPABASE_URL y SUPABASE_SECRET_KEY."
+            ? "La lectura de Google Analytics no está configurada. Revisa Configuración."
             : result.state === "error"
-              ? "No se pudo consultar Supabase. Comprueba que el proyecto esté activo y que la migración esté aplicada."
-              : "Base de datos conectada. Todavía no se ha registrado ninguna visita."}
-        {result.state === "ok" && !analyticsCollecting() &&
-          " Desde este equipo no se registran visitas; solo desde el sitio publicado."}
+              ? "No se pudo consultar Google Analytics. Revisa las credenciales y el acceso de la cuenta de servicio."
+              : "Google Analytics conectado. Todavía no hay visitas registradas."}
       </p>
     </>
   );

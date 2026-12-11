@@ -20,12 +20,8 @@ const ACTIONS = [
   { href: "/admin/perfil", label: "Editar perfil", Icon: User },
 ];
 
-const SOCIAL = [
-  { href: "/admin/instagram", network: "Instagram", handle: "@badi._luizaga" },
-  { href: "/admin/tiktok", network: "TikTok", handle: "@badi_luizaga" },
-];
 
-export default function AdminDashboard({ traffic }: { traffic: ReactNode }) {
+export default function AdminDashboard({ traffic, social }: { traffic: ReactNode; social: ReactNode }) {
   const [datasets, setDatasets] = useState<DatasetStatus[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -115,19 +111,7 @@ export default function AdminDashboard({ traffic }: { traffic: ReactNode }) {
 
           <section className="admin-card" aria-labelledby="social">
             <h2 id="social">Redes sociales</h2>
-            <ul className="admin-rows">
-              {SOCIAL.map((s) => (
-                <li key={s.href}>
-                  <Link href={s.href}>
-                    <span>
-                      <strong>{s.network}</strong>
-                      <small>{s.handle}</small>
-                    </span>
-                    <span className="admin-badge off">Sin conectar</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {social}
           </section>
 
           <section className="admin-card" aria-labelledby="activity">

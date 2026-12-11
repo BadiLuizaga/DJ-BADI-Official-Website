@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/admin/auth";
 import { adminEnabled } from "@/lib/admin/guard";
+import { contentMode } from "@/lib/admin/repo";
 import AdminShell from "./_components/AdminShell";
 import "./admin.css";
 
@@ -26,6 +27,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!adminEnabled()) notFound();
   const store = await cookies();
   if (!verifySessionToken(store.get(SESSION_COOKIE)?.value)) notFound();
-  // En Vercel el disco es de solo lectura: se avisa antes de que falle un guardado
-  return <AdminShell readOnly={process.env.VERCEL === "1"}>{children}</AdminShell>;
+  return <AdminShell mode={contentMode()}>{children}</AdminShell>;
 }

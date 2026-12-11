@@ -58,6 +58,10 @@ export async function POST(request: Request) {
   const errors = DATASETS.musica.validate(next);
   if (errors.length > 0) return Response.json({ error: "Datos inválidos.", errors }, { status: 422 });
 
-  await writeDataset("musica", next);
+  try {
+    await writeDataset("musica", next);
+  } catch (error) {
+    return Response.json({ error: error instanceof Error ? error.message : "No se pudo guardar." }, { status: 500 });
+  }
   return Response.json({ ok: true, track });
 }

@@ -1,13 +1,44 @@
+import Link from "next/link";
 import { connection } from "next/server";
 
-import { readSummary } from "@/lib/analytics/server";
+import { readSummary } from "@/lib/analytics/ga";
+import { NETWORKS, readProfile, type NetworkId } from "@/lib/social/networks";
 
 import AdminDashboard from "./AdminDashboard";
 import { TrafficMetrics } from "./_components/Analytics";
 
+const IDS: NetworkId[] = ["instagram", "tiktok"];
+
 export default async function AdminPage() {
   await connection();
-  const result = await readSummary(30);
+  const [traffic, ...profiles] = await Promise.all([readSummary(30), ...IDS.map(readProfile)]);
+
+  const social = (
+    <ul className="admin-rows">
+      {IDS.map((id, i) => {
+        const profile = profiles[i];
+        return (
+          <li key={id}>
+            <Link href={`/admin/${id}`}>
+              <span>
+                <strong>{NETWORKS[id].name}</strong>
+                <small>@{NETWORKS[id].handle}</small>
+              </span>
+              {profile.state === "ok" ? (
+                <span className="admin-badge ok">
+                  {new Intl.NumberFormat("es-BO").format(profile.data.followers)} seguidores
+                </span>
+              ) : (
+                <span className={profile.state === "error" ? "admin-badge bad" : "admin-badge off"}>
+                  {profile.state === "error" ? "Con error" : "Sin conectar"}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <main className="admin-main">
@@ -15,7 +46,7 @@ export default async function AdminPage() {
         <h1>Resumen</h1>
         <p>Tráfico, contenido y redes de DJ BADI.</p>
       </div>
-      <AdminDashboard traffic={<TrafficMetrics result={result} days={30} />} />
+      <AdminDashboard traffic={<TrafficMetrics result={traffic} days={30} />} social={social} />
     </main>
   );
 }

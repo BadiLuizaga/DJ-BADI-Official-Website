@@ -19,6 +19,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import type { ContentMode } from "@/lib/admin/repo";
 import { NO_TRACK_KEY } from "@/lib/analytics/events";
 
 const GROUPS = [
@@ -75,7 +76,7 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
   );
 }
 
-export default function AdminShell({ children, readOnly }: { children: React.ReactNode; readOnly: boolean }) {
+export default function AdminShell({ children, mode }: { children: React.ReactNode; mode: ContentMode }) {
   const pathname = usePathname();
 
   // Este navegador es del administrador: sus visitas a la landing no se miden
@@ -85,7 +86,7 @@ export default function AdminShell({ children, readOnly }: { children: React.Rea
   const close = () => drawer.current?.close();
 
   return (
-    <div className="admin-shell">
+    <div className="admin-shell" data-publish={mode === "github" || undefined}>
       <aside className="admin-sidebar">
         <Nav pathname={pathname} />
       </aside>
@@ -115,9 +116,11 @@ export default function AdminShell({ children, readOnly }: { children: React.Rea
             Ver sitio <ExternalLink size={15} aria-hidden="true" />
           </a>
         </header>
-        {readOnly && (
+        {mode !== "local" && (
           <p className="admin-banner" role="note">
-            En el sitio publicado no se pueden guardar cambios. Edita el contenido desde tu entorno local y publícalo.
+            {mode === "github"
+              ? "Cada guardado crea un commit en GitHub y publica el sitio. Los cambios tardan unos minutos en verse."
+              : "Todavía no se puede guardar desde el sitio publicado: falta configurar GitHub. Revisa Configuración."}
           </p>
         )}
         {children}
