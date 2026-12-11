@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import { getAdminConfig, SESSION_SECONDS } from "@/lib/admin/auth";
-import { contentMode } from "@/lib/admin/repo";
+import { checkGithub, contentMode } from "@/lib/admin/repo";
 import { GA_ENV } from "@/lib/analytics/ga";
 import { NETWORKS } from "@/lib/social/networks";
 import LogoutButton from "../LogoutButton";
@@ -27,6 +27,7 @@ function connections() {
 export default async function AdminSettingsPage() {
   await connection(); // el usuario se lee al atender la petición, no en el build
   const username = getAdminConfig()?.username ?? "No configurado";
+  const github = await checkGithub();
 
   return (
     <main className="admin-main">
@@ -53,6 +54,12 @@ export default async function AdminSettingsPage() {
       <section className="admin-card">
         <h2>Conexiones</h2>
         <p className="admin-summary">Contenido: {CONTENT_STATUS[contentMode()]}.</p>
+        {github && (
+          <p className="admin-summary" role="status">
+            <span className={github.ok ? "admin-badge" : "admin-badge off"}>{github.ok ? "Conectado" : "Con error"}</span>{" "}
+            {github.message}
+          </p>
+        )}
         <dl className="admin-facts">
           {connections().map((c) => (
             <div key={c.name}>

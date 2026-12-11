@@ -19,8 +19,15 @@ function github() {
   const token = process.env.GITHUB_TOKEN?.trim();
   const repo = process.env.GITHUB_REPO?.trim();
   if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo ?? "")) return null;
-  // En un Preview se lee y guarda en su propia rama, nunca en main
-  const branch = process.env.GITHUB_BRANCH?.trim() || process.env.VERCEL_GIT_COMMIT_REF?.trim() || "main";
+  const configured = process.env.GITHUB_BRANCH?.trim();
+  const deployed = process.env.VERCEL_GIT_COMMIT_REF?.trim();
+  let branch = configured || deployed || "main";
+  // Publicado fuera de Production (Preview): solo la rama desplegada, y jamás main.
+  // GITHUB_BRANCH se ignora; sin rama segura el panel queda en solo lectura.
+  if (process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production") {
+    if (!deployed || deployed === "main") return null;
+    branch = deployed;
+  }
   return { token, repo: repo!, branch };
 }
 
@@ -62,6 +69,25 @@ async function json<T>(route: string, body?: unknown, method = "POST"): Promise<
 const local = (file: string) => path.join(/* turbopackIgnore: true */ process.cwd(), file);
 const contents = (file: string) =>
   `contents/${file.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(github()!.branch)}`;
+
+/**
+ * Comprueba el acceso real al repositorio y a la rama. La prueba de escritura
+ * crea un blob suelto: no genera commit ni cambia ningún archivo.
+ */
+export async function checkGithub(): Promise<{ ok: boolean; message: string } | null> {
+  if (contentMode() !== "github") return null;
+  const { repo, branch } = github()!;
+  const target = `${repo}, rama ${branch}`;
+  try {
+    const ref = await api(`git/ref/heads/${branch}`);
+    if (!ref.ok) return { ok: false, message: `No se encontró ${target}, o el token no tiene acceso.` };
+    await json("git/blobs", { content: "ok", encoding: "utf-8" });
+    return { ok: true, message: `Lectura y escritura correctas en ${target}.` };
+  } catch (error) {
+    const reason = error instanceof UploadError ? error.message : "GitHub no respondió.";
+    return { ok: false, message: `${target}: ${reason}` };
+  }
+}
 
 /** Contenido de un archivo, o null si no existe. */
 export async function readRepoFile(file: string): Promise<Buffer | null> {
