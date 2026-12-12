@@ -56,7 +56,7 @@ export default function Home() {
             </div>
 
             <div className="hero-actions hero-anim-4">
-              <a href="#contact" className="hero-booking">
+              <a href="#contact" className="hero-booking" data-track="booking">
                 CONTRATACIONES <ArrowUpRight size={17} />
               </a>
               <a href="#gallery" className="hero-secondary-btn">

@@ -103,7 +103,7 @@ export default function SiteNavigation() {
           ))}
         </div>
 
-        <a href="#contact" className="booking">
+        <a href="#contact" className="booking" data-track="booking">
           BOOKING <ArrowUpRight size={16} />
         </a>
 

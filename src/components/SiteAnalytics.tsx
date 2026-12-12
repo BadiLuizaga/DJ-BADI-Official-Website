@@ -27,7 +27,9 @@ function classify(target: Element): [EventType, string?] | null {
 
   const link = target.closest("a[href]");
   if (!link) return null;
-  if (link.getAttribute("href") === "#contact") return ["booking_click"];
+  // Solo los botones de reserva (marcados con data-track), no cualquier enlace a #contact:
+  // la sección CONTACTO del menú, del índice lateral y del dock móvil no cuentan.
+  if (link.closest("[data-track='booking']")) return ["booking_click"];
 
   const { hostname } = new URL((link as HTMLAnchorElement).href);
   const matches = (domain: string) => hostname === domain || hostname.endsWith(`.${domain}`);

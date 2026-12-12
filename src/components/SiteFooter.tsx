@@ -23,7 +23,7 @@ export default function SiteFooter() {
           <span>SE SIENTA.</span>
         </h2>
         <div className="footer-cta-actions">
-          <a href="#contact" className="hero-booking">
+          <a href="#contact" className="hero-booking" data-track="booking">
             RESERVAR FECHA <ArrowUpRight size={17} />
           </a>
           <a
