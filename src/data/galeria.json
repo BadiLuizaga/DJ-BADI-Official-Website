@@ -49,6 +49,16 @@
       "location": "Evento Exclusivo",
       "width": 1086,
       "height": 1448
+    },
+    {
+      "id": "zz-prueba",
+      "src": "/gallery/performances/zz-prueba-3d4502.webp",
+      "alt": "DJ BADI - ZZ PRUEBA",
+      "title": "ZZ PRUEBA",
+      "category": "performances",
+      "location": "Presentación en vivo",
+      "width": 640,
+      "height": 480
     }
   ]
 }
