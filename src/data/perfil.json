@@ -5,7 +5,12 @@
   "slogan": "Feel the energy. Live the sound.",
   "location": "Santa Cruz de la Sierra, Bolivia",
   "since": 2019,
-  "genres": ["Música Urbana", "Open Format", "Tech House"],
+  "genres": [
+    "Música Urbana",
+    "Open Format",
+    "Tech House",
+    "ZZ PRUEBA"
+  ],
   "biography": "Desde 2019, DJ BADI ha desarrollado una propuesta musical propia a través de presentaciones en clubes, restobares, eventos privados y escenarios especiales.",
   "social": {
     "soundcloud": "https://soundcloud.com/badi-luizaga",
