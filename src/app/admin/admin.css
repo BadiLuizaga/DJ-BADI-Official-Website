@@ -685,6 +685,7 @@
   text-decoration: none;
 }
 .admin-periods a[aria-current] { border-color: var(--orange); color: #fff; }
+.admin-shell .admin-toolbar input[type="date"] { color-scheme: dark; }
 
 .admin-legend {
   display: flex;
@@ -798,4 +799,9 @@
 
 @media (min-width: 641px) {
   .admin-metrics:has(> div:nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Siete cifras: cuatro arriba y tres abajo, sin huecos */
+.admin-metrics:has(> div:nth-child(7)) > div:last-child { grid-column: span 2; }
+@media (min-width: 641px) {
+  .admin-metrics:has(> div:nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

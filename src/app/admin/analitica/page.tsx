@@ -2,21 +2,20 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { readSummary } from "@/lib/analytics/ga";
+import { MIN_DATE, parseRange, PERIODS, todayISO } from "@/lib/analytics/range";
 
 import { DailyChart, Interactions, TrafficMetrics } from "../_components/Analytics";
-
-const PERIODS = [7, 30, 90];
 
 export default async function AdminAnalyticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ dias?: string }>;
+  searchParams: Promise<{ dias?: string; desde?: string; hasta?: string }>;
 }) {
   await connection();
-  const requested = Number((await searchParams).dias);
-  const days = PERIODS.includes(requested) ? requested : 30;
-  const result = await readSummary(days);
-  const data = result.state === "ok" && result.data.since ? result.data : null;
+  const today = todayISO();
+  const { range, preset, error } = parseRange(await searchParams, today);
+  const result = await readSummary(range);
+  const data = result.state === "ok" && result.data.since && range.to >= result.data.since ? result.data : null;
 
   return (
     <main className="admin-main">
@@ -27,33 +26,53 @@ export default async function AdminAnalyticsPage({
         </div>
         <nav className="admin-periods" aria-label="Periodo">
           {PERIODS.map((p) => (
-            <Link key={p} href={`/admin/analitica?dias=${p}`} aria-current={p === days ? "page" : undefined}>
+            <Link key={p} href={`/admin/analitica?dias=${p}`} aria-current={p === preset && !error ? "page" : undefined}>
               {p} días
             </Link>
           ))}
         </nav>
       </div>
 
-      <TrafficMetrics result={result} days={days} />
+      {/* La clave renueva los campos al cambiar de periodo */}
+      <form key={`${range.from}-${range.to}`} action="/admin/analitica" className="admin-toolbar">
+        <label>
+          Desde
+          <input type="date" name="desde" defaultValue={range.from} min={MIN_DATE} max={today} required />
+        </label>
+        <label>
+          Hasta
+          <input type="date" name="hasta" defaultValue={range.to} min={MIN_DATE} max={today} required />
+        </label>
+        <button type="submit" className="admin-btn">
+          Consultar
+        </button>
+      </form>
+      {error && (
+        <div className="admin-message error" role="alert">
+          <p>{error} Se muestran los últimos 30 días.</p>
+        </div>
+      )}
+
+      <TrafficMetrics result={result} range={range} />
 
       <section className="admin-card">
-        <h2>Visitas por día</h2>
+        <h2>Páginas vistas y sesiones por día</h2>
         {data && data.daily.length > 0 ? (
           <DailyChart daily={data.daily} />
         ) : (
           <div className="admin-empty">
-            <p>Sin datos todavía.</p>
+            <p>Sin datos para mostrar.</p>
           </div>
         )}
       </section>
 
       <section className="admin-card">
-        <h2>Interacciones</h2>
+        <h2>Eventos principales</h2>
         {data && data.interactions.length > 0 ? (
           <Interactions items={data.interactions} />
         ) : (
           <div className="admin-empty">
-            <p>Sin interacciones registradas.</p>
+            <p>Sin interacciones para mostrar.</p>
             <small>WhatsApp, Booking, música, videos y redes sociales.</small>
           </div>
         )}

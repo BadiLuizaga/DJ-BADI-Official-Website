@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { readSummary } from "@/lib/analytics/ga";
+import { lastDays } from "@/lib/analytics/range";
 import { NETWORKS, readProfile, type NetworkId } from "@/lib/social/networks";
 
 import AdminDashboard from "./AdminDashboard";
@@ -11,7 +12,8 @@ const IDS: NetworkId[] = ["instagram", "tiktok"];
 
 export default async function AdminPage() {
   await connection();
-  const [traffic, ...profiles] = await Promise.all([readSummary(30), ...IDS.map(readProfile)]);
+  const range = lastDays(30);
+  const [traffic, ...profiles] = await Promise.all([readSummary(range), ...IDS.map(readProfile)]);
 
   const social = (
     <ul className="admin-rows">
@@ -46,7 +48,7 @@ export default async function AdminPage() {
         <h1>Resumen</h1>
         <p>Tráfico, contenido y redes de DJ BADI.</p>
       </div>
-      <AdminDashboard traffic={<TrafficMetrics result={traffic} days={30} />} social={social} />
+      <AdminDashboard traffic={<TrafficMetrics result={traffic} range={range} />} social={social} />
     </main>
   );
 }

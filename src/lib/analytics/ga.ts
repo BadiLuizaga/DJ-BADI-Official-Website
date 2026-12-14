@@ -3,36 +3,57 @@ import "server-only";
 import { createSign } from "node:crypto";
 
 import { EVENT_TYPES, type EventType } from "./events";
+import { addDays, MIN_DATE, type Range } from "./range";
 
 /** Lectura de GA4 (Data API) con una cuenta de servicio, sin librerías. */
 export const GA_ENV = ["GA4_PROPERTY_ID", "GA_CLIENT_EMAIL", "GA_PRIVATE_KEY"];
-const TIME_ZONE = "America/La_Paz";
 
 function config() {
   const property = process.env.GA4_PROPERTY_ID?.trim();
   const email = process.env.GA_CLIENT_EMAIL?.trim();
-  const key = process.env.GA_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
-  return property && /^\d+$/.test(property) && email && key ? { property, email, key } : null;
+  // Al pegarla desde el JSON pueden colarse comillas o los saltos de línea como \n
+  const key = process.env.GA_PRIVATE_KEY?.trim().replace(/^"|"$/g, "").replace(/\\n/g, "\n").trim();
+  return property && email && key ? { property, email, key } : null;
+}
+
+/** Fallo con un mensaje apto para el panel (sin credenciales ni respuestas crudas). */
+class GaError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number
+  ) {
+    super(message);
+  }
+}
+
+function explain(status: number, detail: string) {
+  if (status === 403 && /SERVICE_DISABLED|has not been used|is disabled/.test(detail)) {
+    return "Activa «Google Analytics Data API» en el proyecto de Google Cloud de la cuenta de servicio.";
+  }
+  if (status === 403) return "La cuenta de servicio no tiene acceso: agrégala como Lector en la propiedad de GA4.";
+  if (status === 429) return "Se agotó la cuota de consultas de GA4. Intenta más tarde.";
+  return `Google Analytics respondió con un error (${status}).`;
 }
 
 export type Summary = {
   since: string | null;
   totals: {
     visitors: number;
+    activeUsers: number;
     sessions: number;
-    visits: number;
+    pageViews: number;
     whatsapp: number;
     bookingClicks: number;
     bookingSubmits: number;
   };
-  daily: { day: string; visits: number; sessions: number; visitors: number }[];
+  daily: { day: string; visitors: number; activeUsers: number; sessions: number; pageViews: number }[];
   interactions: { type: EventType; label: string; total: number }[];
 };
 
 export type SummaryResult =
   | { state: "ok"; data: Summary }
   | { state: "unconfigured" }
-  | { state: "error" };
+  | { state: "error"; message: string };
 
 let cached: { token: string; expires: number; email: string } | null = null;
 
@@ -47,7 +68,12 @@ async function accessToken({ email, key }: { email: string; key: string }) {
     iat: now,
     exp: now + 3600,
   })}`;
-  const signature = createSign("RSA-SHA256").update(unsigned).sign(key, "base64url");
+  let signature: string;
+  try {
+    signature = createSign("RSA-SHA256").update(unsigned).sign(key, "base64url");
+  } catch {
+    throw new GaError("GA_PRIVATE_KEY no es una clave válida: copia completo el campo private_key del JSON.");
+  }
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     body: new URLSearchParams({
@@ -57,7 +83,9 @@ async function accessToken({ email, key }: { email: string; key: string }) {
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) throw new Error(`Google rechazó la cuenta de servicio (${response.status})`);
+  if (!response.ok) {
+    throw new GaError("Google rechazó la cuenta de servicio: revisa GA_CLIENT_EMAIL y GA_PRIVATE_KEY.");
+  }
   const { access_token } = (await response.json()) as { access_token: string };
   cached = { token: access_token, expires: now + 3600, email };
   return access_token;
@@ -70,10 +98,21 @@ const toDay = (value: string) => `${value.slice(0, 4)}-${value.slice(4, 6)}-${va
 const metrics = (...names: string[]) => names.map((name) => ({ name }));
 const value = (row: Row | undefined, i: number) => Number(row?.metricValues?.[i]?.value ?? 0);
 
-export async function readSummary(days: number): Promise<SummaryResult> {
+const TRAFFIC = ["totalUsers", "activeUsers", "sessions", "screenPageViews"];
+const traffic = (row: Row | undefined) => ({
+  visitors: value(row, 0),
+  activeUsers: value(row, 1),
+  sessions: value(row, 2),
+  pageViews: value(row, 3),
+});
+
+export async function readSummary({ from, to }: Range): Promise<SummaryResult> {
   const settings = config();
   if (!settings) return { state: "unconfigured" };
   try {
+    if (!/^\d+$/.test(settings.property)) {
+      throw new GaError("GA4_PROPERTY_ID debe ser el número de la propiedad, no el ID de medición «G-…».");
+    }
     const token = await accessToken(settings);
     const call = async <T>(method: string, body: unknown) => {
       const response = await fetch(
@@ -87,12 +126,12 @@ export async function readSummary(days: number): Promise<SummaryResult> {
         }
       );
       if (!response.ok) {
-        throw Object.assign(new Error(`GA4 respondió ${response.status}`), { status: response.status });
+        throw new GaError(explain(response.status, await response.text()), response.status);
       }
       return (await response.json()) as T;
     };
 
-    const dateRanges = [{ startDate: `${days - 1}daysAgo`, endDate: "today" }];
+    const dateRanges = [{ startDate: from, endDate: to }];
     const byDate = [{ dimension: { dimensionName: "date" } }];
     const events = (withLabel: boolean) =>
       call<Report>("runReport", {
@@ -107,16 +146,17 @@ export async function readSummary(days: number): Promise<SummaryResult> {
     const [{ reports }, eventReport] = await Promise.all([
       call<{ reports: Report[] }>("batchRunReports", {
         requests: [
-          { dateRanges, metrics: metrics("totalUsers", "screenPageViews", "sessions") },
+          { dateRanges, metrics: metrics(...TRAFFIC) },
           {
             dateRanges,
             dimensions: [{ name: "date" }],
-            metrics: metrics("totalUsers", "screenPageViews", "sessions"),
+            metrics: metrics(...TRAFFIC),
             orderBys: byDate,
+            limit: 400,
           },
           // Primer día con datos, para decir desde cuándo se mide
           {
-            dateRanges: [{ startDate: "2020-01-01", endDate: "today" }],
+            dateRanges: [{ startDate: MIN_DATE, endDate: "today" }],
             dimensions: [{ name: "date" }],
             metrics: metrics("sessions"),
             orderBys: byDate,
@@ -151,14 +191,8 @@ export async function readSummary(days: number): Promise<SummaryResult> {
     const daily: Summary["daily"] = [];
     if (since) {
       const rows = new Map((dailyReport.rows ?? []).map((r) => [toDay(r.dimensionValues![0].value), r]));
-      const today = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
-      const cursor = new Date(`${today}T00:00:00Z`);
-      cursor.setUTCDate(cursor.getUTCDate() - (days - 1));
-      for (let i = 0; i < days; i++, cursor.setUTCDate(cursor.getUTCDate() + 1)) {
-        const day = cursor.toISOString().slice(0, 10);
-        if (day < since) continue;
-        const row = rows.get(day);
-        daily.push({ day, visitors: value(row, 0), visits: value(row, 1), sessions: value(row, 2) });
+      for (let day = since > from ? since : from; day <= to; day = addDays(day, 1)) {
+        daily.push({ day, ...traffic(rows.get(day)) });
       }
     }
 
@@ -168,9 +202,7 @@ export async function readSummary(days: number): Promise<SummaryResult> {
       data: {
         since,
         totals: {
-          visitors: value(totals, 0),
-          visits: value(totals, 1),
-          sessions: value(totals, 2),
+          ...traffic(totals),
           whatsapp: count("whatsapp_click"),
           bookingClicks: count("booking_click"),
           bookingSubmits: count("booking_submit"),
@@ -181,6 +213,7 @@ export async function readSummary(days: number): Promise<SummaryResult> {
     };
   } catch (error) {
     console.error("Analítica:", error instanceof Error ? error.message : error);
-    return { state: "error" };
+    const message = error instanceof GaError ? error.message : "Google Analytics no respondió. Intenta de nuevo.";
+    return { state: "error", message };
   }
 }
