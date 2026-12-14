@@ -23,19 +23,6 @@
       "url": "https://youtu.be/NXuMXYUddWc",
       "embed": "https://www.youtube.com/embed/NXuMXYUddWc",
       "poster": "https://i.ytimg.com/vi/NXuMXYUddWc/hqdefault.jpg"
-    },
-    {
-      "id": "me-at-the-zoo",
-      "kind": "youtube",
-      "number": "003",
-      "title": "ZZ PRUEBA",
-      "accent": "ZOO",
-      "subtitle": "Por jawed.",
-      "playerTitle": "Me at the zoo en YouTube",
-      "url": "https://youtu.be/jNQXAC9IVRw",
-      "embed": "https://www.youtube.com/embed/jNQXAC9IVRw",
-      "poster": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg",
-      "hidden": true
     }
   ]
 }
