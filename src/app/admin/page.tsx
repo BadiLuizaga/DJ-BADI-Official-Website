@@ -13,7 +13,7 @@ const IDS: NetworkId[] = ["instagram", "tiktok"];
 export default async function AdminPage() {
   await connection();
   const range = lastDays(30);
-  const [traffic, ...profiles] = await Promise.all([readSummary(range), ...IDS.map(readProfile)]);
+  const [traffic, ...profiles] = await Promise.all([readSummary(range), ...IDS.map((id) => readProfile(id))]);
 
   const social = (
     <ul className="admin-rows">

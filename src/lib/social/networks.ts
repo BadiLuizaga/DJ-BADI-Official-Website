@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readInstagram } from "./instagram";
+
 /** Instagram y TikTok por sus API oficiales. No se estima ni se rellena nada. */
 export type NetworkId = "instagram" | "tiktok";
 
@@ -10,13 +12,25 @@ export type Post = {
   views?: number;
   likes?: number;
   comments?: number;
+  /** Datos que solo entrega Instagram. */
+  kind?: string;
+  date?: string;
+  reach?: number;
+  saved?: number;
+  shares?: number;
+  interactions?: number;
+  watchSeconds?: number;
 };
+
+/** `days`: periodo de las estadísticas. `detail`: incluir el rendimiento de cada publicación. */
+export type ProfileOptions = { days?: number; detail?: boolean };
 
 export type Profile = {
   followers: number;
   /** Cifras a mostrar, en orden. null = la API no la entregó. */
   stats: [string, number | null][];
   posts: Post[];
+  notice?: string;
 };
 
 export type ProfileResult =
@@ -56,46 +70,6 @@ async function getJson<T>(url: string, init: RequestInit = {}): Promise<T> {
     throw new Error(detail || `Respuesta ${response.status}`);
   }
   return body;
-}
-
-async function instagram(): Promise<Profile> {
-  const auth = { headers: { Authorization: `Bearer ${process.env.INSTAGRAM_ACCESS_TOKEN!.trim()}` } };
-  const base = "https://graph.instagram.com";
-  const until = Math.floor(Date.now() / 1000);
-  const since = until - 28 * 86_400;
-
-  const me = await getJson<{ followers_count: number; media_count?: number }>(
-    `${base}/me?fields=followers_count,media_count`,
-    auth
-  );
-  // Las estadísticas y publicaciones requieren permisos aparte: si faltan, se omiten
-  const [insights, media] = await Promise.all([
-    getJson<{ data: { name: string; total_value?: { value: number } }[] }>(
-      `${base}/me/insights?metric=reach,total_interactions&period=day&metric_type=total_value&since=${since}&until=${until}`,
-      auth
-    ).catch(() => null),
-    getJson<{
-      data: { id: string; caption?: string; permalink: string; like_count?: number; comments_count?: number }[];
-    }>(`${base}/me/media?fields=id,caption,permalink,like_count,comments_count&limit=6`, auth).catch(() => null),
-  ]);
-  const insight = (name: string) => insights?.data.find((d) => d.name === name)?.total_value?.value ?? null;
-
-  return {
-    followers: me.followers_count,
-    stats: [
-      ["Seguidores", me.followers_count],
-      ["Publicaciones", me.media_count ?? null],
-      ["Alcance (28 días)", insight("reach")],
-      ["Interacciones (28 días)", insight("total_interactions")],
-    ],
-    posts: (media?.data ?? []).map((m) => ({
-      id: m.id,
-      title: m.caption?.split("\n")[0].slice(0, 80) || "Publicación sin texto",
-      url: m.permalink,
-      likes: m.like_count,
-      comments: m.comments_count,
-    })),
-  };
 }
 
 let tiktokToken: { value: string; expires: number } | null = null;
@@ -165,10 +139,10 @@ async function tiktok(): Promise<Profile> {
   };
 }
 
-export async function readProfile(id: NetworkId): Promise<ProfileResult> {
+export async function readProfile(id: NetworkId, options: ProfileOptions = {}): Promise<ProfileResult> {
   if (!configured(id)) return { state: "unconfigured" };
   try {
-    return { state: "ok", data: await (id === "instagram" ? instagram() : tiktok()) };
+    return { state: "ok", data: await (id === "instagram" ? readInstagram(options) : tiktok()) };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error desconocido";
     console.error(`${NETWORKS[id].name}:`, message);

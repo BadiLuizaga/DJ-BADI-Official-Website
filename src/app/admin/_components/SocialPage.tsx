@@ -6,15 +6,25 @@ import { readHistory } from "@/lib/social/history";
 import { NETWORKS, readProfile, type NetworkId } from "@/lib/social/networks";
 
 import CaptureButton from "./CaptureButton";
+import RefreshButton from "./RefreshButton";
 
 const number = new Intl.NumberFormat("es-BO");
 const formatDay = (day: string) => day.split("-").reverse().join("/");
 const signed = (n: number) => `${n > 0 ? "+" : ""}${number.format(n)}`;
 
-export default async function SocialPage({ id }: { id: NetworkId }) {
+const clock = new Intl.DateTimeFormat("es-BO", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+type Props = {
+  id: NetworkId;
+  /** Periodo elegido y los disponibles, si la red permite consultarlos. */
+  days?: number;
+  periods?: number[];
+};
+
+export default async function SocialPage({ id, days, periods }: Props) {
   await connection();
   const network = NETWORKS[id];
-  const [result, history] = await Promise.all([readProfile(id), readHistory(id).catch(() => null)]);
+  const [result, history] = await Promise.all([readProfile(id, { days, detail: true }), readHistory(id).catch(() => null)]);
   const data = result.state === "ok" ? result.data : null;
   const first = history?.[0];
   const growth = data && first ? data.followers - first.followers : null;
@@ -37,6 +47,27 @@ export default async function SocialPage({ id }: { id: NetworkId }) {
         </span>
       </div>
 
+      {result.state !== "unconfigured" && (
+        <div className="admin-toolbar">
+          {periods && (
+            <nav className="admin-periods" aria-label="Periodo">
+              {periods.map((p) => (
+                <Link key={p} href={`/admin/${id}?dias=${p}`} aria-current={p === days ? "page" : undefined}>
+                  {p} días
+                </Link>
+              ))}
+            </nav>
+          )}
+          <span className="admin-spacer" />
+          <RefreshButton />
+        </div>
+      )}
+      {data?.notice && (
+        <div className="admin-message error" role="status">
+          <p>{data.notice}</p>
+        </div>
+      )}
+
       {data ? (
         <>
           <dl className="admin-metrics">
@@ -48,7 +79,8 @@ export default async function SocialPage({ id }: { id: NetworkId }) {
             ))}
           </dl>
           <p className="admin-note">
-            Cifras de la API oficial en este momento.
+            Cifras de la API oficial, consultadas a las {clock.format(new Date())}.
+            {periods && " Las estadísticas pueden tardar hasta 48 horas; «—» significa que Instagram no entregó el dato."}
             {growth !== null && ` Crecimiento desde el ${formatDay(first!.date)}: ${signed(growth)} seguidores.`}
           </p>
         </>
@@ -95,7 +127,8 @@ export default async function SocialPage({ id }: { id: NetworkId }) {
 
       {data && data.posts.length > 0 && (
         <section className="admin-card">
-          <h2>Publicaciones recientes</h2>
+          <h2>{periods ? "Publicaciones y Reels recientes" : "Publicaciones recientes"}</h2>
+          {periods && <p className="admin-summary">Cifras acumuladas desde que se publicó cada una.</p>}
           <ul className="admin-rows">
             {data.posts.map((post) => (
               <li key={post.id}>
@@ -104,9 +137,16 @@ export default async function SocialPage({ id }: { id: NetworkId }) {
                     <strong>{post.title}</strong>
                     <small>
                       {[
+                        post.kind,
+                        post.date && formatDay(post.date),
                         post.views !== undefined && `${number.format(post.views)} vistas`,
+                        post.reach !== undefined && `${number.format(post.reach)} de alcance`,
                         post.likes !== undefined && `${number.format(post.likes)} me gusta`,
                         post.comments !== undefined && `${number.format(post.comments)} comentarios`,
+                        post.saved !== undefined && `${number.format(post.saved)} guardados`,
+                        post.shares !== undefined && `${number.format(post.shares)} compartidos`,
+                        post.interactions !== undefined && `${number.format(post.interactions)} interacciones`,
+                        post.watchSeconds !== undefined && `${number.format(post.watchSeconds)} s de visionado medio`,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
