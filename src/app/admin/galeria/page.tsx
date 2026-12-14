@@ -8,7 +8,6 @@ export default function AdminGalleryPage() {
         <p>
           Sube, ordena, edita, oculta o elimina fotos. Las imágenes se reducen
           a WebP (máx. 2000 px) y se guardan en <code>public/gallery</code>.
-          Para publicar los cambios, haz commit y push.
         </p>
       </div>
       <GalleryManager />

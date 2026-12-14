@@ -7,8 +7,7 @@ export default function AdminImagesPage() {
         <h1>Inicio, “Acerca de” y fondo</h1>
         <p>
           Sube una foto nueva y se generan solas las versiones optimizadas. Se
-          recorta al centro para respetar la proporción de cada espacio. Para
-          publicar, haz commit y push.
+          recorta al centro para respetar la proporción de cada espacio.
         </p>
       </div>
       <ImagesManager />

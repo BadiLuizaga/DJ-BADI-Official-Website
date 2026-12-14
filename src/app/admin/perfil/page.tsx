@@ -6,8 +6,7 @@ export default function AdminProfilePage() {
       <div className="admin-header">
         <h1>Datos del artista</h1>
         <p>
-          Nombre, biografía, géneros, redes y WhatsApp. Para publicar, haz
-          commit y push.
+          Nombre, biografía, géneros, redes y WhatsApp.
         </p>
       </div>
       <ProfileManager />

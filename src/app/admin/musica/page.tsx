@@ -8,7 +8,7 @@ export default function AdminMusicPage() {
         <p>
           Pega el enlace de una pista de SoundCloud o de un video de YouTube y
           se agrega con su portada y reproductor. Luego puedes ajustar los
-          textos, ordenar u ocultar. Para publicar, haz commit y push.
+          textos, ordenar u ocultar.
         </p>
       </div>
       <MusicManager />

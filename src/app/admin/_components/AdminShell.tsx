@@ -116,13 +116,13 @@ export default function AdminShell({ children, mode }: { children: React.ReactNo
             Ver sitio <ExternalLink size={15} aria-hidden="true" />
           </a>
         </header>
-        {mode !== "local" && (
-          <p className="admin-banner" role="note">
-            {mode === "github"
-              ? "Cada guardado crea un commit en GitHub y publica el sitio. Los cambios tardan unos minutos en verse."
+        <p className="admin-banner" role="note">
+          {mode === "github"
+            ? "Cada guardado crea un commit en GitHub y publica el sitio. Los cambios tardan unos minutos en verse."
+            : mode === "local"
+              ? "Los cambios se guardan en este equipo. Para publicarlos, haz commit y push."
               : "Todavía no se puede guardar desde el sitio publicado: falta configurar GitHub. Revisa Configuración."}
-          </p>
-        )}
+        </p>
         {children}
       </div>
     </div>
