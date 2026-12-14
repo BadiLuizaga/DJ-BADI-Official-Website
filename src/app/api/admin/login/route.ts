@@ -1,16 +1,14 @@
 import {
-  SESSION_COOKIE,
-  SESSION_SECONDS,
   checkCredentials,
   clearFailures,
   clientKey,
-  createSessionToken,
   getAdminConfig,
   isRateLimited,
   recordFailure,
-  sessionCookieOptions,
 } from "@/lib/admin/auth";
 import { rejectAdminRequest } from "@/lib/admin/guard";
+import { emailCheck, maskEmail, sendCode } from "@/lib/admin/otp";
+import { setOtpCookie, startSession } from "@/lib/admin/session";
 
 const GENERIC_ERROR = "Credenciales incorrectas.";
 
@@ -37,24 +35,29 @@ export async function POST(request: Request) {
     return Response.json({ error: GENERIC_ERROR }, { status: 400 });
   }
   const username = typeof body.username === "string" ? body.username.slice(0, 200) : "";
-  const password = typeof body.password === "string" ? body.password : "";
+  const password = typeof body.password === "string" ? body.password.slice(0, 1024) : "";
 
   if (!checkCredentials(username, password)) {
     recordFailure(key);
     return Response.json({ error: GENERIC_ERROR }, { status: 401 });
   }
 
-  clearFailures(key);
-  const token = createSessionToken();
-  if (!token) return Response.json({ error: "El acceso no está configurado." }, { status: 503 });
-
-  const response = Response.json({ ok: true });
-  const { httpOnly, sameSite, secure, path } = sessionCookieOptions;
-  response.headers.append(
-    "Set-Cookie",
-    `${SESSION_COOKIE}=${token}; Max-Age=${SESSION_SECONDS}; Path=${path}; SameSite=${sameSite}${
-      httpOnly ? "; HttpOnly" : ""
-    }${secure ? "; Secure" : ""}`
-  );
+  const email = emailCheck();
+  if (!email.enabled) {
+    clearFailures(key);
+    return startSession();
+  }
+  // Con la verificación activada no se entra sin ella, aunque algo falle
+  if (!email.recipient) {
+    return Response.json({ error: "Falta un correo válido para enviar el código." }, { status: 503 });
+  }
+  const sent = await sendCode(email.recipient);
+  if ("error" in sent) {
+    return sent.error === "limit"
+      ? Response.json({ error: "Se enviaron demasiados códigos. Espera unos minutos." }, { status: 429 })
+      : Response.json({ error: "No se pudo enviar el código por correo." }, { status: 502 });
+  }
+  const response = Response.json({ step: "code", email: maskEmail(email.recipient) });
+  setOtpCookie(response, sent.token);
   return response;
 }

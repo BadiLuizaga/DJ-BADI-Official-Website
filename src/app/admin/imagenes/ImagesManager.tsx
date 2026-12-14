@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { confirmPublish, shrinkForUpload } from "../_components/publish";
 
-type Slot = { slot: string; label: string; hint: string; preview: string | null };
+type Version = { id: string; preview: string };
+type Slot = { slot: string; label: string; hint: string; preview: string | null; versions: Version[] };
 type Message = { kind: "ok" | "error"; text: string } | null;
 
 export default function ImagesManager() {
@@ -43,6 +44,25 @@ export default function ImagesManager() {
     setBusy(null);
   };
 
+  const restore = async (slot: string, id: string) => {
+    if (!confirmPublish()) return;
+    setBusy(slot);
+    setMessage(null);
+    const res = await fetch(`/api/admin/images/${slot}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ restore: id }),
+    }).catch(() => null);
+    if (res?.ok) {
+      await load();
+      setMessage({ kind: "ok", text: "Versión anterior restaurada." });
+    } else {
+      const body = (await res?.json().catch(() => null)) as { error?: string } | null;
+      setMessage({ kind: "error", text: body?.error ?? "No se pudo restaurar." });
+    }
+    setBusy(null);
+  };
+
   if (!slots) return <p className="admin-note">{message?.text ?? "Cargando…"}</p>;
 
   return (
@@ -75,6 +95,27 @@ export default function ImagesManager() {
                 }}
               />
             </label>
+            {s.versions.length > 0 && (
+              <details className="admin-table-view">
+                <summary>Versiones anteriores ({s.versions.length})</summary>
+                <ul className="admin-versions">
+                  {s.versions.map((v) => (
+                    <li key={v.id}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={v.preview} alt={v.id === "original" ? "Imagen original" : "Versión anterior"} loading="lazy" />
+                      <button
+                        type="button"
+                        className="admin-btn"
+                        disabled={busy !== null}
+                        onClick={() => void restore(s.slot, v.id)}
+                      >
+                        {v.id === "original" ? "Usar original" : "Usar esta"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
         ))}
       </div>

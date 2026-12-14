@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { getAdminConfig, SESSION_SECONDS } from "@/lib/admin/auth";
+import { emailCheck, maskEmail } from "@/lib/admin/otp";
 import { checkGithub, contentMode } from "@/lib/admin/repo";
 import { GA_ENV } from "@/lib/analytics/ga";
 import { NETWORKS } from "@/lib/social/networks";
@@ -28,6 +29,8 @@ export default async function AdminSettingsPage() {
   await connection(); // el usuario se lee al atender la petición, no en el build
   const username = getAdminConfig()?.username ?? "No configurado";
   const github = await checkGithub();
+  const email = emailCheck();
+  const emailReady = email.enabled && email.recipient;
 
   return (
     <main className="admin-main">
@@ -82,11 +85,16 @@ export default async function AdminSettingsPage() {
       <section className="admin-card">
         <div className="admin-card-top">
           <h2>Verificación de correo</h2>
-          <span className="admin-badge off">No disponible</span>
+          <span className={emailReady ? "admin-badge ok" : email.enabled ? "admin-badge bad" : "admin-badge off"}>
+            {emailReady ? "Activa" : email.enabled ? "Con error" : "Sin configurar"}
+          </span>
         </div>
         <p className="admin-summary">
-          Necesita un servicio de envío de correo, que todavía no está configurado. Hoy el acceso usa solo usuario y
-          contraseña.
+          {emailReady
+            ? `Además de la contraseña se pide un código de un solo uso enviado a ${maskEmail(email.recipient!)}.`
+            : email.enabled
+              ? "Falta un correo válido en ADMIN_2FA_EMAIL: mientras tanto no se podrá iniciar sesión."
+              : "Hoy el acceso usa solo usuario y contraseña. Para pedir un código por correo define RESEND_API_KEY."}
         </p>
       </section>
     </main>

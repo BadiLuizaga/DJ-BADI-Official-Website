@@ -1,6 +1,7 @@
 import "server-only";
 
 import { DATASETS, type DatasetName } from "./datasets";
+import { UploadError } from "./errors";
 import { commitFiles, readRepoText, type Change } from "./repo";
 
 const MAX_BYTES = 200 * 1024;
@@ -17,7 +18,7 @@ export async function readDataset(name: DatasetName): Promise<unknown> {
  */
 export async function writeDataset(name: DatasetName, data: unknown, extra: Change[] = []): Promise<void> {
   const text = `${JSON.stringify(data, null, 2)}\n`;
-  if (Buffer.byteLength(text) > MAX_BYTES) throw new Error("El archivo es demasiado grande.");
+  if (Buffer.byteLength(text) > MAX_BYTES) throw new UploadError("El archivo es demasiado grande.");
   await commitFiles(`Panel: actualiza ${DATASETS[name].label.toLowerCase()}`, [
     ...extra,
     { path: filePath(name), content: text },

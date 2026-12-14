@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 import sharp from "sharp";
 
-import { MAX_UPLOAD_BYTES, UploadError } from "./gallery";
+import { MAX_PIXELS, MAX_UPLOAD_BYTES, UploadError } from "./gallery";
 import { commitFiles, listRepoDir, readRepoText, type Change } from "./repo";
 
 /**
@@ -69,7 +69,7 @@ export async function replaceSlotImage(slot: SlotName, input: Buffer) {
   if (input.length > MAX_UPLOAD_BYTES) throw new UploadError("La imagen supera los 25 MB.");
   let format: string | undefined;
   try {
-    format = (await sharp(input).metadata()).format;
+    format = (await sharp(input, { limitInputPixels: MAX_PIXELS }).metadata()).format;
   } catch {
     throw new UploadError("No se pudo leer la imagen.");
   }
@@ -79,39 +79,63 @@ export async function replaceSlotImage(slot: SlotName, input: Buffer) {
 
   const cfg = SLOTS[slot];
   const version = createHash("sha1").update(input).update(String(Date.now())).digest("hex").slice(0, 8);
-  // Todo se prepara en memoria y se guarda junto (un solo commit en GitHub)
+  // Todo se prepara en memoria y se guarda junto (un solo commit en GitHub).
+  // Siempre con nombres nuevos: las versiones anteriores no se tocan.
   const changes: Change[] = [];
   for (const { w, h } of cfg.sizes) {
-    const base = sharp(input).rotate().resize({ width: w, height: h, fit: "cover", position: "centre" });
+    const base = sharp(input, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: w, height: h, fit: "cover", position: "centre" });
     for (const ext of ["avif", "webp"] as const) {
       const content = await (ext === "avif" ? base.clone().avif({ quality: 50 }) : base.clone().webp({ quality: 80 })).toBuffer();
       changes.push({ path: `public/optimized/${slot}-${version}-${w}.${ext}`, content });
     }
   }
+  if ("fallbackJpg" in cfg) {
+    const jpg = await sharp(input, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: 1000, height: 1000, fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+    changes.push({ path: `public/optimized/${slot}-${version}-1000.jpg`, content: jpg });
+  }
 
-  // Actualiza las referencias (todas las ocurrencias del slot, con su ancho)
+  changes.push(...(await pointTo(slot, version, "fallbackJpg" in cfg)));
+  await commitFiles(`Panel: cambia ${cfg.label.toLowerCase()}`, changes);
+  return { version };
+}
+
+/** Cambios en estilos y layout para que el sitio use la versión indicada (null = nombres originales). */
+async function pointTo(slot: SlotName, version: string | null, versionedJpg: boolean): Promise<Change[]> {
+  const cfg = SLOTS[slot];
+  const prefix = `/optimized/${slot}-${version ? `${version}-` : ""}`;
+  const changes: Change[] = [];
   for (const [index, rel] of cfg.refs.entries()) {
     const text = await readRepoText(`src/${rel}`);
-    const next = text.replace(refRegex(slot), (_m, _v, width, ext) => `/optimized/${slot}-${version}-${width}.${ext}`);
-    if (index === 0 && !next.includes(`${slot}-${version}-`)) {
+    let next = text.replace(refRegex(slot), (_m, _v, width, ext) => `${prefix}${width}.${ext}`);
+    if (index === 0 && !refRegex(slot).test(text)) {
       throw new UploadError("No se encontró la referencia de la imagen en los estilos; no se cambió nada.");
+    }
+    if ("fallbackJpg" in cfg) {
+      const jpg = new RegExp(`/${cfg.fallbackJpg.replace(".", "\\.")}|/optimized/${slot}-[0-9a-f]{8}-1000\\.jpg`, "g");
+      next = next.replace(jpg, versionedJpg ? `${prefix}1000.jpg` : `/${cfg.fallbackJpg}`);
     }
     changes.push({ path: `src/${rel}`, content: next });
   }
+  return changes;
+}
 
-  if ("fallbackJpg" in cfg) {
-    const jpg = await sharp(input).rotate().resize({ width: 1000, height: 1000, fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
-    changes.push({ path: `public/${cfg.fallbackJpg}`, content: jpg });
+/** Versiones guardadas de una imagen. "original" son los archivos sin versión. */
+export async function savedVersions(slot: SlotName) {
+  const current = await currentVersion(slot);
+  const width = SLOTS[slot].previewWidth;
+  const pattern = new RegExp(`^${slot}-(?:([0-9a-f]{8})-)?${width}\\.webp$`);
+  return (await listRepoDir("public/optimized")).flatMap((name) => {
+    const match = pattern.exec(name);
+    return match ? [{ id: match[1] ?? "original", preview: `/optimized/${name}`, current: (match[1] ?? null) === current }] : [];
+  });
+}
+
+/** Vuelve a usar una versión guardada. No genera ni borra imágenes. */
+export async function restoreSlotImage(slot: SlotName, id: string) {
+  if (!(await savedVersions(slot)).some((v) => v.id === id)) {
+    throw new UploadError("Esa versión ya no existe.");
   }
-
-  // Limpia versiones anteriores de este slot
-  const old = new RegExp(`^${slot}-(?:[0-9a-f]{8}-)?\\d+\\.(avif|webp)$`);
-  for (const name of await listRepoDir("public/optimized")) {
-    if (old.test(name) && !name.startsWith(`${slot}-${version}-`)) {
-      changes.push({ path: `public/optimized/${name}`, content: null });
-    }
-  }
-
-  await commitFiles(`Panel: cambia ${cfg.label.toLowerCase()}`, changes);
-  return { version };
+  const version = id === "original" ? null : id;
+  const jpg = version !== null && (await listRepoDir("public/optimized")).includes(`${slot}-${version}-1000.jpg`);
+  await commitFiles(`Panel: restaura ${SLOTS[slot].label.toLowerCase()}`, await pointTo(slot, version, jpg));
 }

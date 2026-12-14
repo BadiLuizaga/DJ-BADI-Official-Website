@@ -14,6 +14,8 @@ export type Category = (typeof CATEGORIES)[number];
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_SIDE = 2000;
+/** Fotos de hasta 120 MP; más allá se rechazan antes de descomprimir. */
+export const MAX_PIXELS = 120_000_000;
 
 export const isCategory = (v: unknown): v is Category =>
   typeof v === "string" && (CATEGORIES as readonly string[]).includes(v);
@@ -57,7 +59,7 @@ export async function processImage(input: Buffer) {
 
   let format: string | undefined;
   try {
-    format = (await sharp(input).metadata()).format;
+    format = (await sharp(input, { limitInputPixels: MAX_PIXELS }).metadata()).format;
   } catch {
     throw new UploadError("No se pudo leer la imagen.");
   }
@@ -65,7 +67,7 @@ export async function processImage(input: Buffer) {
     throw new UploadError("Formato no admitido: usa JPG, PNG o WebP.");
   }
 
-  const { data, info } = await sharp(input)
+  const { data, info } = await sharp(input, { limitInputPixels: MAX_PIXELS })
     .rotate()
     .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
     .webp({ quality: 82 })

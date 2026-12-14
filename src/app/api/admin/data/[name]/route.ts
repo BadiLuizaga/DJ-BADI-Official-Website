@@ -1,4 +1,5 @@
 import { DATASETS, isDatasetName } from "@/lib/admin/datasets";
+import { UploadError } from "@/lib/admin/errors";
 import { rejectAdminRequest } from "@/lib/admin/guard";
 import { readDataset, writeDataset } from "@/lib/admin/storage";
 
@@ -34,7 +35,7 @@ export async function PUT(request: Request, { params }: Ctx) {
   try {
     await writeDataset(name, data);
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "No se pudo guardar." }, { status: 500 });
+    return Response.json({ error: error instanceof UploadError ? error.message : "No se pudo guardar." }, { status: 500 });
   }
   return Response.json({ ok: true });
 }

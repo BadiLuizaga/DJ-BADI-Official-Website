@@ -1,3 +1,4 @@
+import { UploadError } from "@/lib/admin/errors";
 import { rejectAdminRequest } from "@/lib/admin/guard";
 import { saveCapture } from "@/lib/social/history";
 import { isNetwork, readProfile } from "@/lib/social/networks";
@@ -19,7 +20,7 @@ export async function POST(request: Request, { params }: Ctx) {
   try {
     await saveCapture(network, profile.data);
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "No se pudo guardar." }, { status: 500 });
+    return Response.json({ error: error instanceof UploadError ? error.message : "No se pudo guardar." }, { status: 500 });
   }
   return Response.json({ ok: true });
 }

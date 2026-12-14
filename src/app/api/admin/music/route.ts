@@ -1,4 +1,5 @@
 import { DATASETS } from "@/lib/admin/datasets";
+import { UploadError } from "@/lib/admin/errors";
 import { rejectAdminRequest } from "@/lib/admin/guard";
 import { uniqueId } from "@/lib/admin/gallery";
 import { fetchOEmbed, nextNumber, parseMusicLink, splitTitle } from "@/lib/admin/music";
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
   try {
     await writeDataset("musica", next);
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "No se pudo guardar." }, { status: 500 });
+    return Response.json({ error: error instanceof UploadError ? error.message : "No se pudo guardar." }, { status: 500 });
   }
   return Response.json({ ok: true, track });
 }

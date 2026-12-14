@@ -10,6 +10,8 @@ export default function AdminLoginModal({ onClose }: { onClose: () => void }) {
   const userRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Correo (oculto a medias) al que se envió el código; null = primer paso. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -28,16 +30,26 @@ export default function AdminLoginModal({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await fetch(sentTo ? "/api/admin/login/verify" : "/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: data.get("username"), password: data.get("password") }),
+        body: JSON.stringify(
+          sentTo ? { code: data.get("code") } : { username: data.get("username"), password: data.get("password") }
+        ),
       });
+      const json = (await res.json().catch(() => null)) as
+        | { error?: string; step?: string; email?: string; restart?: boolean }
+        | null;
+      if (res.ok && json?.step === "code") {
+        setSentTo(json.email ?? "tu correo");
+        setBusy(false);
+        return;
+      }
       if (res.ok) {
         window.location.assign("/admin");
         return;
       }
-      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (json?.restart) setSentTo(null);
       setError(json?.error ?? "No se pudo iniciar sesión.");
     } catch {
       setError("No se pudo conectar. Inténtalo de nuevo.");
@@ -60,14 +72,23 @@ export default function AdminLoginModal({ onClose }: { onClose: () => void }) {
         <h2 id="admin-login-title" className={styles.title}>
           ACCESO
         </h2>
-        <label className={styles.field}>
-          USUARIO
-          <input ref={userRef} name="username" type="text" autoComplete="username" required />
-        </label>
-        <label className={styles.field}>
-          CONTRASEÑA
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
+        {sentTo ? (
+          <label key="code" className={styles.field}>
+            CÓDIGO ENVIADO A {sentTo}
+            <input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={8} autoFocus required />
+          </label>
+        ) : (
+          <>
+            <label key="user" className={styles.field}>
+              USUARIO
+              <input ref={userRef} name="username" type="text" autoComplete="username" required />
+            </label>
+            <label key="password" className={styles.field}>
+              CONTRASEÑA
+              <input name="password" type="password" autoComplete="current-password" required />
+            </label>
+          </>
+        )}
         <p className={styles.error} role="alert">
           {error}
         </p>
@@ -76,7 +97,7 @@ export default function AdminLoginModal({ onClose }: { onClose: () => void }) {
             Cancelar
           </button>
           <button type="submit" className={styles.primary} disabled={busy}>
-            {busy ? "Entrando…" : "Entrar"}
+            {busy ? "Comprobando…" : sentTo ? "Verificar" : "Entrar"}
           </button>
         </div>
       </form>
