@@ -7,6 +7,7 @@ import { NETWORKS, readProfile, type NetworkId } from "@/lib/social/networks";
 
 import CaptureButton from "./CaptureButton";
 import RefreshButton from "./RefreshButton";
+import { TikTokDisconnect, TikTokRenew } from "./TikTokSession";
 
 const number = new Intl.NumberFormat("es-BO");
 const formatDay = (day: string) => day.split("-").reverse().join("/");
@@ -19,9 +20,13 @@ type Props = {
   /** Periodo elegido y los disponibles, si la red permite consultarlos. */
   days?: number;
   periods?: number[];
+  /** Resultado de la última autorización. */
+  message?: { kind: "ok" | "error"; text: string };
 };
 
-export default async function SocialPage({ id, days, periods }: Props) {
+const duration = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+export default async function SocialPage({ id, days, periods, message }: Props) {
   await connection();
   const network = NETWORKS[id];
   const [result, history] = await Promise.all([readProfile(id, { days, detail: true }), readHistory(id).catch(() => null)]);
@@ -60,6 +65,12 @@ export default async function SocialPage({ id, days, periods }: Props) {
           )}
           <span className="admin-spacer" />
           <RefreshButton />
+          {id === "tiktok" && result.state !== "disconnected" && <TikTokDisconnect />}
+        </div>
+      )}
+      {message && (
+        <div className={`admin-message ${message.kind}`} role="status">
+          <p>{message.text}</p>
         </div>
       )}
       {data?.notice && (
@@ -84,6 +95,20 @@ export default async function SocialPage({ id, days, periods }: Props) {
             {growth !== null && ` Crecimiento desde el ${formatDay(first!.date)}: ${signed(growth)} seguidores.`}
           </p>
         </>
+      ) : result.state === "renew" ? (
+        <TikTokRenew />
+      ) : result.state === "disconnected" ? (
+        <section className="admin-card">
+          <h2>Cuenta sin conectar</h2>
+          <p className="admin-summary">
+            Autoriza a @{network.handle} en TikTok. La conexión queda guardada, cifrada, en este navegador.
+          </p>
+          {/* Enlace normal: es una ruta de la API que redirige a tiktok.com */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- <Link> precargaría la ruta */}
+          <a href="/api/admin/social/tiktok/connect" className="admin-btn primary">
+            Conectar TikTok
+          </a>
+        </section>
       ) : (
         <section className="admin-card">
           <h2>{result.state === "error" ? "No se pudo consultar la cuenta" : "Cuenta sin conectar"}</h2>
@@ -127,7 +152,7 @@ export default async function SocialPage({ id, days, periods }: Props) {
 
       {data && data.posts.length > 0 && (
         <section className="admin-card">
-          <h2>{periods ? "Publicaciones y Reels recientes" : "Publicaciones recientes"}</h2>
+          <h2>{periods ? "Publicaciones y Reels recientes" : "Videos recientes"}</h2>
           {periods && <p className="admin-summary">Cifras acumuladas desde que se publicó cada una.</p>}
           <ul className="admin-rows">
             {data.posts.map((post) => (
@@ -139,6 +164,7 @@ export default async function SocialPage({ id, days, periods }: Props) {
                       {[
                         post.kind,
                         post.date && formatDay(post.date),
+                        post.durationSeconds !== undefined && `${duration(post.durationSeconds)} min`,
                         post.views !== undefined && `${number.format(post.views)} vistas`,
                         post.reach !== undefined && `${number.format(post.reach)} de alcance`,
                         post.likes !== undefined && `${number.format(post.likes)} me gusta`,

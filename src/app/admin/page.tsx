@@ -32,7 +32,7 @@ export default async function AdminPage() {
                 </span>
               ) : (
                 <span className={profile.state === "error" ? "admin-badge bad" : "admin-badge off"}>
-                  {profile.state === "error" ? "Con error" : "Sin conectar"}
+                  {profile.state === "error" ? "Con error" : profile.state === "renew" ? "Por actualizar" : "Sin conectar"}
                 </span>
               )}
             </Link>
