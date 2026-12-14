@@ -54,11 +54,12 @@
       "id": "zz-prueba",
       "src": "/gallery/performances/zz-prueba-3d4502.webp",
       "alt": "DJ BADI - ZZ PRUEBA",
-      "title": "ZZ PRUEBA",
+      "title": "ZZ PRUEBA EDITADA",
       "category": "performances",
       "location": "Presentación en vivo",
       "width": 640,
-      "height": 480
+      "height": 480,
+      "hidden": true
     }
   ]
 }
